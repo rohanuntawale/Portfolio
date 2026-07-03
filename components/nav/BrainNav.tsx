@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGame, ALL_PAGES } from "@/lib/game-context";
+import { useAsk } from "@/lib/ask-context";
 
 const LINKS = [
   { href: "/about", label: "about" },
@@ -15,6 +16,7 @@ const LINKS = [
 export default function BrainNav() {
   const pathname = usePathname();
   const { visited } = useGame();
+  const { openAsk } = useAsk();
   const explored = ALL_PAGES.filter((p) => visited.includes(p)).length;
 
   return (
@@ -51,12 +53,21 @@ export default function BrainNav() {
           })}
         </nav>
 
-        <span
-          className="hidden sm:block font-data text-[10px] text-dim tracking-[0.15em] shrink-0"
-          title="Sections explored"
-        >
-          {explored}/{ALL_PAGES.length} explored
-        </span>
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            onClick={() => openAsk()}
+            className="font-data text-[12px] text-node-cyan border border-node-cyan/40 hover:bg-node-cyan/10 px-3 py-1.5 whitespace-nowrap transition-colors"
+            aria-label="Ask my brain"
+          >
+            ✦ ask
+          </button>
+          <span
+            className="hidden md:block font-data text-[10px] text-dim tracking-[0.15em]"
+            title="Sections explored"
+          >
+            {explored}/{ALL_PAGES.length} explored
+          </span>
+        </div>
       </div>
     </div>
   );

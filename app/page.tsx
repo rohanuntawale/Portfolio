@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import BrainGraph from "@/components/graph/BrainGraph";
 import AuroraBackground from "@/components/graph/AuroraBackground";
+import { useAsk } from "@/lib/ask-context";
 import { profile } from "@/data/profile";
 
 const LEGEND = [
@@ -14,6 +15,7 @@ const LEGEND = [
 ];
 
 export default function Landing() {
+  const { openAsk } = useAsk();
   return (
     <main className="relative h-dvh overflow-hidden">
       {/* layer 0 — liquid aurora */}
@@ -75,6 +77,12 @@ export default function Landing() {
             {label}
           </Link>
         ))}
+        <button
+          onClick={() => openAsk()}
+          className="mt-1 text-node-cyan border border-node-cyan/40 hover:bg-node-cyan/10 px-3 py-1.5 transition-colors"
+        >
+          ✦ ask my brain
+        </button>
       </motion.nav>
 
       {/* legend — bottom left */}

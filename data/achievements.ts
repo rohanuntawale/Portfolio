@@ -46,4 +46,9 @@ export const siteAchievements: SiteAchievement[] = [
     name: "Cartographer",
     description: "Visit every section of the brain",
   },
+  {
+    id: "inquisitive",
+    name: "Inquisitive",
+    description: "Ask the brain a question",
+  },
 ];

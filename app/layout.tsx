@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Fraunces, Spectral, IBM_Plex_Mono } from "next/font/google";
 import { GameProvider } from "@/lib/game-context";
+import { AskProvider } from "@/lib/ask-context";
 import AchievementToast from "@/components/hud/AchievementToast";
+import AskBrain from "@/components/ask/AskBrain";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -55,8 +57,11 @@ export default function RootLayout({
     >
       <body className="bg-ink text-paper antialiased">
         <GameProvider>
-          {children}
-          <AchievementToast />
+          <AskProvider>
+            {children}
+            <AskBrain />
+            <AchievementToast />
+          </AskProvider>
         </GameProvider>
       </body>
     </html>
