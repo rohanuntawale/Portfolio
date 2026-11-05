@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import VisitMarker from "@/components/notes/VisitMarker";
-import PageBackground from "@/components/bg/PageBackground";
+import NoteShell from "@/components/notes/NoteShell";
 import { profile } from "@/data/profile";
 import { skillGroups } from "@/data/skills";
 import { projects } from "@/data/projects";
@@ -15,58 +14,13 @@ export const metadata: Metadata = {
 
 export default function FactsPage() {
   return (
-    <>
-      <PageBackground hue="paper" />
-      <main className="relative z-10 mx-auto max-w-3xl px-5 pt-24 pb-16">
-        <VisitMarker id="facts" />
-
-      <div className="flex items-center justify-between mb-12">
-        <p className="font-data text-[11px] tracking-[0.2em] text-dim">
-          brain <span className="text-hairline">/</span>{" "}
-          <span className="text-node-cyan">just-the-facts</span>
-        </p>
-        <a
-          href={profile.resumeUrl}
-          download
-          className="font-data text-xs tracking-[0.15em] border border-node-cyan/50 text-node-cyan px-4 py-2 hover:bg-node-cyan hover:text-ink transition-colors"
-        >
-          DOWNLOAD PDF ↓
-        </a>
-      </div>
-
-      <header className="mb-12">
-        <h1 className="font-display text-3xl md:text-4xl mb-2">
-          {profile.name}
-        </h1>
-        <p className="font-body italic text-dim">
-          {profile.role} · {profile.base}, {profile.nationality}
-        </p>
-        <p className="font-data text-xs text-dim mt-3 flex flex-wrap gap-x-5 gap-y-1">
-          <a
-            href={`mailto:${profile.email}`}
-            className="hover:text-node-cyan transition-colors"
-          >
-            {profile.email}
-          </a>
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-node-cyan transition-colors"
-          >
-            github.com/rohanuntawale
-          </a>
-          <a
-            href={profile.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-node-cyan transition-colors"
-          >
-            linkedin.com/in/rohan-untawale
-          </a>
-          <span>{profile.phone}</span>
-        </p>
-      </header>
+    <NoteShell
+      slug="facts"
+      title={profile.name}
+      subtitle="Plain resume view — skills, experience, projects, education."
+      currentId="facts"
+      hue="paper"
+    >
 
       <Section title="Profile">
         <p className="font-body text-[15px] text-dim leading-[1.75]">
@@ -167,8 +121,7 @@ export default function FactsPage() {
           Languages: {profile.languages.join(", ")}
         </p>
       </Section>
-      </main>
-    </>
+    </NoteShell>
   );
 }
 

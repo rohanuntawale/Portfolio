@@ -23,7 +23,7 @@ export default function ContactPage() {
         <motion.a
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           href={`mailto:${profile.email}`}
           className="flex items-center justify-between border border-node-mint/50 bg-node-mint/5 px-5 py-4 hover:bg-node-mint hover:text-ink transition-colors group"
         >
@@ -35,7 +35,7 @@ export default function ContactPage() {
         <motion.a
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.08 }}
+          transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           href={profile.github}
           target="_blank"
           rel="noopener noreferrer"
@@ -49,7 +49,7 @@ export default function ContactPage() {
         <motion.a
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.16 }}
+          transition={{ duration: 0.4, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
           href={profile.linkedin}
           target="_blank"
           rel="noopener noreferrer"
@@ -63,7 +63,7 @@ export default function ContactPage() {
         <motion.a
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.24 }}
+          transition={{ duration: 0.4, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
           href={profile.resumeUrl}
           download
           className="flex items-center justify-between border border-hairline px-5 py-4 hover:border-node-mint transition-colors"

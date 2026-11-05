@@ -6,7 +6,7 @@ skills, experience — that you drag, rearrange and click to explore, all over a
 slow liquid-aurora backdrop. It's a personal "second brain," and it's built in
 the image of its own flagship project.
 
-> **Live:** _add your Vercel URL here after the first deploy_
+> **Live:** https://rohanuntawaleportfolio.vercel.app
 
 ---
 
@@ -113,3 +113,7 @@ The site is deployed on [Vercel](https://vercel.com/):
 - Email: untawalerohan@gmail.com
 - GitHub: [@rohanuntawale](https://github.com/rohanuntawale)
 - LinkedIn: [rohan-untawale](https://www.linkedin.com/in/rohan-untawale)
+
+---
+
+*This portfolio lives alongside the AI job-hunting workspace in `../Portfolio` — a separate Next.js project.*

@@ -27,7 +27,7 @@ export default function ProjectsPage() {
             initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: i * 0.04 }}
+            transition={{ duration: 0.5, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
             className="scroll-mt-24 border border-hairline bg-raised/50 hover:border-node-cyan/40 transition-colors"
           >
             <div className="p-6 md:p-8">

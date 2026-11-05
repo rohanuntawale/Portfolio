@@ -16,18 +16,19 @@ const LEGEND = [
 
 export default function Landing() {
   const { openAsk } = useAsk();
+
   return (
     <main className="relative h-dvh overflow-hidden">
-      {/* layer 0 — liquid aurora */}
+      {/* layer 0 — liquid aurora beneath everything */}
       <AuroraBackground />
 
-      {/* layer 1 — vignette for depth */}
+      {/* layer 1 — vignette to calm the center reading area */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-[1] pointer-events-none"
         style={{
           background:
-            "radial-gradient(85% 75% at 50% 45%, transparent 48%, rgba(10,14,22,0.8) 100%)",
+            "radial-gradient(85% 75% at 50% 42%, transparent 46%, rgba(10,14,22,0.82) 100%)",
         }}
       />
 
@@ -36,31 +37,36 @@ export default function Landing() {
         <BrainGraph />
       </div>
 
-      {/* identity — top left */}
+      {/* identity — its own quiet plate, top left */}
       <motion.header
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="absolute top-0 left-0 z-20 p-6 md:p-10 pointer-events-none"
       >
-        <h1 className="font-display italic text-3xl md:text-[2.6rem] leading-tight text-paper">
-          Rohan Untawale
-        </h1>
-        <p className="font-data text-[11px] tracking-[0.3em] text-dim mt-2">
-          {profile.role.toUpperCase()} · {profile.base.toUpperCase()}
-        </p>
-        <p className="font-body italic text-dim mt-4 max-w-xs text-[15px] leading-relaxed hidden md:block">
-          A second brain, laid open — every node is a piece of my work. Pull
-          them around. Follow the threads.
-        </p>
+        <div
+          className="backdrop-blur-md bg-ink/40 border border-hairline/60 rounded-2xl px-6 py-5 md:px-8 md:py-6"
+          aria-hidden="true"
+        >
+          <h1 className="font-display italic text-2xl md:text-[2.6rem] leading-tight text-paper">
+            Rohan Untawale
+          </h1>
+          <p className="font-data text-[11px] tracking-[0.3em] text-dim mt-2">
+            {profile.role.toUpperCase()} · {profile.base.toUpperCase()}
+          </p>
+          <p className="font-body italic text-dim mt-4 max-w-xs text-[15px] leading-relaxed hidden md:block">
+            A second brain, laid open — every node is a piece of my work. Pull
+            them around. Follow the threads.
+          </p>
+        </div>
       </motion.header>
 
-      {/* quiet nav — top right */}
+      {/* nav + ask — top right, ask given real presence */}
       <motion.nav
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="absolute top-0 right-0 z-20 p-6 md:p-10 flex flex-col items-end gap-1.5 font-data text-[12px]"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute top-0 right-0 z-20 p-6 md:p-10 flex flex-col items-end gap-2 font-data text-[12px]"
         aria-label="Sections"
       >
         {[
@@ -79,47 +85,19 @@ export default function Landing() {
         ))}
         <button
           onClick={() => openAsk()}
-          className="mt-1 text-node-cyan border border-node-cyan/40 hover:bg-node-cyan/10 px-3 py-1.5 transition-colors"
+          aria-label="Ask my brain"
+          className="mt-1 text-node-cyan border border-node-cyan/50 hover:bg-node-cyan/10 px-4 py-2 transition-colors"
         >
           ✦ ask my brain
         </button>
       </motion.nav>
 
-      {/* legend — bottom left */}
+      {/* recruiter shortcut — bottom right, persistent on mobile too */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.45 }}
-        className="absolute bottom-0 left-0 z-20 p-6 md:p-10 pointer-events-none hidden md:block"
-      >
-        <ul className="flex flex-wrap gap-x-5 gap-y-2">
-          {LEGEND.map((l) => (
-            <li key={l.label} className="flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${l.hue}`} />
-              <span className="font-data text-[10px] tracking-[0.2em] text-dim">
-                {l.label.toUpperCase()}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </motion.div>
-
-      {/* hint — bottom center */}
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.7 }}
-        className="absolute bottom-24 md:bottom-6 inset-x-0 z-20 text-center font-data text-[10px] tracking-[0.3em] text-dim pulse-soft pointer-events-none px-4"
-      >
-        DRAG TO REARRANGE · CLICK A NODE TO OPEN
-      </motion.p>
-
-      {/* recruiter shortcut — bottom right */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.45 }}
-        className="absolute bottom-0 inset-x-0 md:inset-x-auto md:right-0 z-20 p-5 md:p-10 text-center md:text-right"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute bottom-0 inset-x-0 z-20 p-5 md:p-10 text-center md:text-right"
       >
         <Link
           href="/facts"
@@ -128,6 +106,35 @@ export default function Landing() {
           IN A HURRY? JUST THE FACTS →
         </Link>
       </motion.div>
+
+      {/* legend — bottom left, mobile-visible as a small orientation cue */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.5 }}
+        className="absolute bottom-0 left-0 z-20 p-5 md:p-10 pointer-events-none"
+      >
+        <ul className="flex flex-wrap gap-x-4 gap-y-2 md:gap-x-5">
+          {LEGEND.map((l) => (
+            <li key={l.label} className="flex items-center gap-2">
+              <span className={`w-2 h-2 rounded-full ${l.hue}`} />
+              <span className="font-data text-[10px] tracking-[0.2em] text-dim md:block">
+                {l.label.toUpperCase()}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
+
+      {/* hint — bottom center, persistent and clearer */}
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.65 }}
+        className="absolute bottom-20 md:bottom-6 inset-x-0 z-20 text-center font-data text-[10px] tracking-[0.3em] text-dim pulse-soft pointer-events-none px-4"
+      >
+        DRAG TO REARRANGE · TAP OR CLICK A NODE TO OPEN
+      </motion.p>
     </main>
   );
 }
