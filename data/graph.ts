@@ -32,7 +32,7 @@ export const graphNodes: GraphNode[] = [
   // projects
   { id: "secondbrain", label: "secondbrain", hue: "cyan", kind: "project", r: 15, href: "/projects#secondbrain" },
   { id: "autopilot", label: "autopilot sim", hue: "cyan", kind: "project", r: 14, href: "/projects#autopilot" },
-  { id: "auramed", label: "auramed", hue: "cyan", kind: "project", r: 14, href: "/projects#auramed" },
+  { id: "vannikawachh", label: "vannikawachh", hue: "cyan", kind: "project", r: 14, href: "/projects#vannikawachh" },
   { id: "gesture", label: "gesture control", hue: "cyan", kind: "project", r: 14, href: "/projects#gesture" },
 
   // skills
@@ -53,7 +53,7 @@ export const graphEdges: [string, string][] = [
   // projects hub → projects
   ["projects", "secondbrain"],
   ["projects", "autopilot"],
-  ["projects", "auramed"],
+  ["projects", "vannikawachh"],
   ["projects", "gesture"],
 
   // about → skills (skills are documented on the about note)
@@ -67,8 +67,9 @@ export const graphEdges: [string, string][] = [
   ["secondbrain", "python"],
   ["autopilot", "python"],
   ["autopilot", "aiml"],
-  ["auramed", "fullstack"],
-  ["auramed", "python"],
+  ["vannikawachh", "cv"],
+  ["vannikawachh", "aiml"],
+  ["vannikawachh", "python"],
   ["gesture", "cv"],
   ["gesture", "aiml"],
 
