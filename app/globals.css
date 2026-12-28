@@ -1,26 +1,23 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* ink & starlight */
-  --color-ink: #0a0e16;
-  --color-raised: #101624;
-  --color-hairline: #1e2638;
-  --color-paper: #e9e4d8;
-  --color-dim: #8a93a6;
+  --color-ink: #1a1816;
+  --color-raised: #22201d;
+  --color-hairline: #3a3631;
+  --color-paper: #ece6da;
+  --color-dim: #a39b8e;
+  --color-signal: #f0532d;
+  --color-ok: #9dbb6a;
+  --color-warn: #e3b341;
 
-  /* node hues */
-  --color-node-cyan: #5fd4f4;
-  --color-node-violet: #a78bfa;
-  --color-node-amber: #f5b85f;
-  --color-node-mint: #6ee7b7;
-
-  --font-display: var(--font-fraunces), serif;
-  --font-body: var(--font-spectral), serif;
-  --font-data: var(--font-plex-mono), monospace;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-body: var(--font-archivo), system-ui, sans-serif;
+  --font-data: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -29,156 +26,110 @@ html {
 }
 
 body {
-  background-color: #0a0e16;
-  color: #e9e4d8;
-  font-family: var(--font-spectral), serif;
+  background-color: var(--color-ink);
+  background-image:
+    linear-gradient(rgba(236, 230, 218, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 230, 218, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--color-paper);
+  font-family: var(--font-body);
   overflow-x: hidden;
 }
 
 ::selection {
-  background: #5fd4f4;
-  color: #0a0e16;
+  background: var(--color-signal);
+  color: var(--color-ink);
 }
 
-/* ---- faint dot-grid: graph paper for a second brain ---- */
-.dot-grid {
-  background-image: radial-gradient(
-    rgba(233, 228, 216, 0.055) 1px,
-    transparent 1px
-  );
-  background-size: 26px 26px;
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
 }
 
-/* ---- Deep canvas: an infinite knowledge-canvas backdrop ---- */
-.deep-dots {
-  background-image: radial-gradient(
-    rgba(233, 228, 216, 0.05) 1px,
-    transparent 1px
-  );
-  background-size: 30px 30px;
-  transform: translate(var(--px, 0px), var(--py, 0px));
-  animation: dot-drift 90s linear infinite;
-  will-change: transform, background-position;
-}
-/* a second, larger, fainter grid for parallax depth */
-.deep-dots-coarse {
-  background-image: radial-gradient(
-    rgba(95, 212, 244, 0.045) 1.4px,
-    transparent 1.4px
-  );
-  background-size: 120px 120px;
-  transform: translate(var(--px2, 0px), var(--py2, 0px));
-  animation: dot-drift-slow 140s linear infinite;
-  will-change: transform, background-position;
-}
-@keyframes dot-drift {
-  from {
-    background-position: 0 0;
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-hairline);
+    background: var(--color-ink);
+    padding: 0.5rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-paper);
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+    cursor: pointer;
   }
-  to {
-    background-position: 30px 60px;
+  .btn:hover {
+    border-color: var(--color-paper);
   }
-}
-@keyframes dot-drift-slow {
-  from {
-    background-position: 0 0;
+  .btn-primary {
+    background: var(--color-signal);
+    border-color: var(--color-signal);
+    color: var(--color-ink);
+    font-weight: 600;
   }
-  to {
-    background-position: -120px 60px;
+  .btn-primary:hover {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
   }
-}
-.deep-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.05;
-  animation: grain-shift 6s steps(5) infinite;
-}
-@keyframes grain-shift {
-  0% {
-    background-position: 0 0;
+  .btn[aria-pressed="true"] {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-ink);
   }
-  20% {
-    background-position: -28px 12px;
+  .btn-sm {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
   }
-  40% {
-    background-position: 18px -22px;
+  .link {
+    color: var(--color-paper);
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
   }
-  60% {
-    background-position: -12px 26px;
+  .link:hover {
+    color: var(--color-signal);
   }
-  80% {
-    background-position: 24px 16px;
+  .panel {
+    border: 1px solid var(--color-hairline);
+    background: var(--color-raised);
   }
-  100% {
-    background-position: 0 0;
+  .heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .deep-dots,
-  .deep-dots-coarse,
-  .deep-grain {
-    animation: none;
+  /* Dimension line with end ticks, as on a technical drawing. */
+  .dim-line {
+    position: relative;
+    height: 9px;
+    border-inline: 1px solid var(--color-dim);
+  }
+  .dim-line::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 4px;
+    border-top: 1px solid var(--color-dim);
   }
 }
 
-/* ---- note frontmatter block (YAML look) ---- */
-.frontmatter {
-  border: 1px solid #1e2638;
-  background: rgba(16, 22, 36, 0.65);
-  font-family: var(--font-plex-mono), monospace;
-}
-.frontmatter .fm-key {
-  color: #a78bfa;
-}
-.frontmatter .fm-val {
-  color: #e9e4d8;
-}
-.frontmatter .fm-fence {
-  color: #4a5468;
-}
-
-/* ---- wiki links ---- */
-.wikilink {
-  color: #5fd4f4;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(95, 212, 244, 0.35);
-  transition: border-color 140ms ease, color 140ms ease;
-}
-.wikilink:hover {
-  color: #9ce4f9;
-  border-color: rgba(95, 212, 244, 0.9);
-}
-.wikilink .brackets {
-  color: #4a5468;
-}
-
-/* ---- soft node glow for UI dots ---- */
-.glow-cyan {
-  box-shadow: 0 0 12px rgba(95, 212, 244, 0.55);
-}
-.glow-violet {
-  box-shadow: 0 0 12px rgba(167, 139, 250, 0.55);
-}
-.glow-amber {
-  box-shadow: 0 0 12px rgba(245, 184, 95, 0.55);
-}
-.glow-mint {
-  box-shadow: 0 0 12px rgba(110, 231, 183, 0.55);
-}
-
-@keyframes pulse-soft {
-  0%,
-  100% {
-    opacity: 1;
+@media print {
+  body {
+    background: white;
+    color: black;
   }
-  50% {
-    opacity: 0.45;
+  .no-print {
+    display: none !important;
   }
-}
-.pulse-soft {
-  animation: pulse-soft 2.6s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pulse-soft {
-    animation: none;
+  .print-sheet,
+  .print-sheet * {
+    color: black !important;
+    background: transparent !important;
+    border-color: #999 !important;
   }
 }

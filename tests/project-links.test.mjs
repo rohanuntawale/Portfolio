@@ -40,10 +40,25 @@ test("questions about the drone answer with VanniKawachh", () => {
   }
 });
 
-test("existing project answers still resolve", () => {
+test("project answers resolve to the featured projects", () => {
   assert.equal(ask("Tell me about SecondBrain").sources[0].href, "/projects#secondbrain");
-  assert.equal(ask("What have you built with computer vision?").sources[0].href, "/projects#gesture");
+  assert.equal(ask("What have you built with computer vision?").sources[0].href, "/projects#speaktwin");
+  assert.equal(ask("Tell me about Qwen-Gate").sources[0].href, "/projects#qwen-gate");
   assert.equal(ask("autopilot").sources[0].href, "/projects#autopilot");
+  assert.equal(ask("A*").sources[0].href, "/projects#autopilot");
+  assert.notEqual(ask("average storage").sources[0].href, "/projects#secondbrain");
+  assert.match(ask("What did you do at GIGZS?").text, /Mar 2026 – Apr 2026/);
+  assert.equal(ask("Are you open to work?").sources[0].href, "/contact");
+});
+
+test("content matches the resume and links to real repos", () => {
+  assert.deepEqual(projects.map((p) => p.id), ["vannikawachh", "qwen-gate", "speaktwin", "secondbrain", "autopilot"]);
+  for (const p of projects) assert.notEqual(p.href, "https://github.com/rohanuntawale", p.id);
+  const { skillGroups } = load("data/skills");
+  for (const g of skillGroups) for (const s of g.skills) for (const id of s.used) assert.ok(ids.has(id), id);
+  const { graphEdges } = load("data/graph");
+  const nodes = new Set(graphNodes.map((n) => n.id));
+  for (const [a, b] of graphEdges) assert.ok(nodes.has(a) && nodes.has(b), `${a}-${b}`);
 });
 
 test("project anchors point at existing projects", () => {
@@ -97,4 +112,41 @@ test("the mission loops smoothly within its flight area", () => {
 test("the drone flight does not listen to cursor movement", () => {
   const src = readFileSync(path.join(root, "components/drone/Drone3D.tsx"), "utf8");
   assert.doesNotMatch(src, /onMouseMove|onPointerMove|mousemove|pointermove|OrbitControls/);
+});
+
+const demos = load("lib/demos");
+
+test("A* finds the same length route as Dijkstra and explores less", () => {
+  const grid = { w: 16, h: 10, walls: new Set([2, 3, 4, 5, 6, 7].map((y) => y * 16 + 7)) };
+  const a = demos.search(grid, 65, 94, true);
+  const d = demos.search(grid, 65, 94, false);
+  assert.equal(a.path.length, d.path.length);
+  assert.ok(a.visited.length < d.visited.length);
+  assert.ok(a.path.every((i) => !grid.walls.has(i)));
+  const blocked = { w: 3, h: 3, walls: new Set([1, 4, 7]) };
+  assert.deepEqual(demos.search(blocked, 0, 2, true).path, []);
+});
+
+test("the gate respects budgets and serves urgent requests first", () => {
+  let g = demos.enqueue(demos.newGate(), 20);
+  g = demos.enqueue(g, 2, 1);
+  assert.equal(g.queue[0].priority, 1);
+  for (let i = 0; i < 9; i++) {
+    g = demos.stepGate(g);
+    for (const acc of g.accounts) assert.ok(acc.used <= acc.budget);
+  }
+  assert.equal(g.queue.length, 10);
+  for (let i = 0; i < 20; i++) g = demos.stepGate(g);
+  assert.equal(g.queue.length, 0);
+});
+
+test("retrieval ranks the relevant note and pitch detection finds a tone", () => {
+  assert.equal(demos.retrieve("Can I run it locally with Ollama?")[0].passage.heading, "Models");
+  assert.equal(demos.retrieve("What tools does MCP expose?")[0].passage.heading, "Tools");
+  assert.equal(demos.retrieve("Why use RAG?")[0].passage.heading, "Why use RAG");
+  assert.deepEqual(demos.retrieve("zebra"), []);
+  const rate = 48000;
+  const tone = Float32Array.from({ length: 2048 }, (_, i) => Math.sin((2 * Math.PI * 200 * i) / rate) * 0.5);
+  assert.ok(Math.abs(demos.estimatePitch(tone, rate) - 200) < 5);
+  assert.equal(demos.estimatePitch(new Float32Array(2048), rate), 0);
 });

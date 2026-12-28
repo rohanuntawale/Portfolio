@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import NoteShell from "@/components/notes/NoteShell";
+import PageShell from "@/components/nav/PageShell";
 import { profile } from "@/data/profile";
 import { skillGroups } from "@/data/skills";
 import { projects } from "@/data/projects";
@@ -7,136 +7,89 @@ import { seasons } from "@/data/experience";
 import { trophies } from "@/data/achievements";
 
 export const metadata: Metadata = {
-  title: "Rohan Untawale — Resume",
-  description:
-    "Plain resume view: Rohan Untawale, AI/ML engineer. Skills, experience, projects, education.",
+  title: "Resume",
+  description: "Resume of Rohan Untawale, AI engineer: skills, experience, projects and education.",
 };
 
 export default function FactsPage() {
   return (
-    <NoteShell
-      slug="facts"
-      title={profile.name}
-      subtitle="Plain resume view — skills, experience, projects, education."
-      currentId="facts"
-      hue="paper"
-    >
+    <PageShell href="/facts" title={profile.shortName} intro={`${profile.role} · ${profile.base}`}>
+      <div className="print-sheet max-w-3xl">
+        <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>
+          <a href={profile.github} className="link">GitHub</a>
+          <a href={profile.linkedin} className="link">LinkedIn</a>
+          <a href={profile.resumeUrl} download className="btn btn-sm no-print">Download PDF</a>
+        </div>
 
-      <Section title="Profile">
-        <p className="font-body text-[15px] text-dim leading-[1.75]">
-          Computer Science undergraduate (B.Tech CSE, G H Raisoni College of
-          Engineering, 2023–2027) with practical experience in Artificial
-          Intelligence, Machine Learning, Computer Vision and Python
-          development. Currently an AI Engineering Intern at GIGZS. Skilled in
-          data validation, model training and testing, debugging and
-          performance optimization.
-        </p>
-      </Section>
+        <Section title="Summary">
+          <p className="leading-relaxed text-paper/85">{profile.bio.join(" ")} {profile.availability}</p>
+        </Section>
 
-      <Section title="Skills">
-        <dl className="space-y-3">
-          {skillGroups.map((g) => (
-            <div key={g.id} className="grid sm:grid-cols-[190px_1fr] gap-1">
-              <dt className="font-data text-[11px] tracking-[0.1em] text-node-violet uppercase pt-0.5">
-                {g.name}
-              </dt>
-              <dd className="font-body text-sm text-paper/85">
-                {g.skills.map((s) => s.name).join(" · ")}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+        <Section title="Skills">
+          <dl className="space-y-2">
+            {skillGroups.map((g) => (
+              <div key={g.id} className="grid gap-1 sm:grid-cols-[13rem_1fr]">
+                <dt className="font-semibold">{g.name}</dt>
+                <dd className="text-paper/80">{g.skills.map((s) => s.name).join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
 
-      <Section title="Experience & Education">
-        <ul className="space-y-6">
-          {seasons.map((s) => (
-            <li key={s.id}>
-              <div className="flex flex-wrap items-baseline gap-x-3">
-                <h3 className="font-body font-semibold text-paper">
-                  {s.title}
-                </h3>
-                <span className="font-data text-[10px] tracking-[0.1em] text-dim">
-                  {s.org.toUpperCase()} · {s.period}
+        <Section title="Experience and education">
+          <ul className="space-y-6">
+            {seasons.map((s) => (
+              <li key={s.id}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <h3 className="font-semibold">{s.title}</h3>
+                  <span className="font-data text-sm text-dim">{s.period}</span>
+                </div>
+                <p className="text-sm text-dim">
+                  {s.org}
                   {s.result ? ` · ${s.result}` : ""}
-                </span>
-              </div>
-              {s.details.length > 0 && (
-                <ul className="mt-2 space-y-1">
-                  {s.details.map((d) => (
-                    <li
-                      key={d}
-                      className="font-body text-sm text-dim leading-relaxed pl-4 relative before:content-['–'] before:absolute before:left-0"
-                    >
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Section>
+                </p>
+                {s.details.length > 0 && (
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-paper/80">
+                    {s.details.map((d) => <li key={d}>{d}</li>)}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-      <Section title="Projects">
-        <ul className="space-y-5">
-          {projects.map((p) => (
-            <li key={p.id}>
-              <div className="flex flex-wrap items-baseline gap-x-3 mb-1">
-                <h3 className="font-body font-semibold text-paper">
-                  {p.title}
+        <Section title="Projects">
+          <ul className="space-y-5">
+            {projects.map((p) => (
+              <li key={p.id}>
+                <h3 className="font-semibold">
+                  {p.title} <span className="font-normal text-dim">· {p.category}</span>
                 </h3>
-                <span className="font-data text-[10px] tracking-[0.1em] text-dim">
-                  {p.stack.join(" · ").toUpperCase()}
-                </span>
-              </div>
-              <p className="font-body text-sm text-dim leading-[1.7]">
-                {p.description[0]}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <p className="font-body text-sm text-dim mt-4">
-          Code:{" "}
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="wikilink"
-          >
-            github.com/rohanuntawale
-          </a>
-        </p>
-      </Section>
+                <p className="mt-1 text-paper/80">{p.description[0]}</p>
+                <p className="mt-1 font-data text-xs text-dim">{p.stack.join(", ")}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-      <Section title="Activities & Languages">
-        <ul className="space-y-1 mb-3">
-          {trophies.map((t) => (
-            <li key={t.title} className="font-body text-sm text-dim">
-              {t.title} ({t.event})
-            </li>
-          ))}
-        </ul>
-        <p className="font-body text-sm text-dim">
-          Languages: {profile.languages.join(", ")}
-        </p>
-      </Section>
-    </NoteShell>
+        <Section title="Activities and languages">
+          <ul className="text-paper/80">
+            {trophies.map((t) => (
+              <li key={t.title}>{t.place}, {t.title} ({t.event})</li>
+            ))}
+            <li>Languages: {profile.languages.join(", ")}</li>
+          </ul>
+        </Section>
+      </div>
+    </PageShell>
   );
 }
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-12">
-      <h2 className="font-data text-[11px] tracking-[0.35em] text-node-cyan uppercase mb-4">
-        {title}
-      </h2>
+    <section className="mb-10">
+      <h2 className="mb-4 border-b border-hairline pb-2 text-lg font-semibold text-signal">{title}</h2>
       {children}
     </section>
   );

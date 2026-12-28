@@ -360,7 +360,7 @@ export function buildDroneModel(): DroneModel {
       if (lit) for (const m of partMats.get(lit) ?? []) m.emissive.setHex(0x000000);
       if (id) {
         for (const m of partMats.get(id) ?? []) {
-          m.emissive.setHex(0x2a8fb0);
+          m.emissive.setHex(0xf0532d);
           m.emissiveIntensity = 0.22;
         }
       }

@@ -1,10 +1,12 @@
 export interface Season {
   id: string;
   period: string;
+  /** Start and end as fractional years, used to draw the timeline to scale. */
+  start: number;
+  end: number;
   title: string;
   org: string;
   kind: "internship" | "education" | "school";
-  current?: boolean;
   result?: string;
   details: string[];
 }
@@ -12,36 +14,36 @@ export interface Season {
 export const seasons: Season[] = [
   {
     id: "gigzs",
-    period: "MAR 2026 — PRESENT",
+    period: "Mar 2026 – Apr 2026",
+    start: 2026 + 2 / 12,
+    end: 2026 + 4 / 12,
     title: "AI Engineering Intern",
-    org: "GIGZS",
+    org: "GIGZS, remote",
     kind: "internship",
-    current: true,
-    result: "ONGOING",
     details: [
-      "Data validation, preprocessing and dataset preparation feeding model training and testing workflows",
-      "Model training, testing and evaluation — reading performance metrics to find accuracy gains",
-      "Debugging and troubleshooting AI systems through development",
-      "Performance optimization: locating bottlenecks, recommending efficiency fixes",
-      "Cross-functional collaboration on AI feature usability and reliability",
+      "Built autonomous agent workflows that automate multi-step data-retrieval tasks previously done by hand with repeated queries.",
+      "Implemented RAG pipelines, from chunking and embeddings to a vector store and grounded generation, for domain-specific Q&A over verified internal documents.",
+      "Containerized FastAPI AI services with Docker and added structured logging and health checks.",
     ],
   },
   {
     id: "btech",
-    period: "2023 — 2027",
+    period: "2023 – 2027",
+    start: 2023.6,
+    end: 2027.4,
     title: "B.Tech, Computer Science Engineering",
-    org: "G H Raisoni College of Engineering",
+    org: "G H Raisoni College of Engineering, Nagpur",
     kind: "education",
     result: "CGPA 7.19",
     details: [
-      "Coursework: Data Structures & Algorithms, OOP, DBMS, Artificial Intelligence, Machine Learning, Software Engineering",
-      "Winner — Inter-Department Basketball, Antaragini 2025",
-      "Runner-up — Inter-Department Football, Antaragini 2025",
+      "Coursework: Data Structures & Algorithms, OOP, DBMS, Artificial Intelligence, Machine Learning, Software Engineering.",
     ],
   },
   {
     id: "hsc",
     period: "2023",
+    start: 2023.2,
+    end: 2023.2,
     title: "Class XII (HSC)",
     org: "Hemant Jakate Institute of Science and Commerce",
     kind: "school",
@@ -51,6 +53,8 @@ export const seasons: Season[] = [
   {
     id: "cbse",
     period: "2020",
+    start: 2020.2,
+    end: 2020.2,
     title: "Class X (CBSE)",
     org: "School of Scholars, Wanadongri",
     kind: "school",

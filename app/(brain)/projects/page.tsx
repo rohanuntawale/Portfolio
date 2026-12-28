@@ -1,128 +1,140 @@
-"use client";
-
-import { motion } from "framer-motion";
-import NoteShell from "@/components/notes/NoteShell";
-import WikiLink from "@/components/notes/WikiLink";
-import { projects } from "@/data/projects";
+import type { Metadata } from "next";
+import PageShell from "@/components/nav/PageShell";
+import ProjectDemo from "@/components/demos/ProjectDemo";
+import { otherBuilds, projects, type Project, type ProjectId } from "@/data/projects";
 import { profile } from "@/data/profile";
-import { useVisit } from "@/lib/hooks";
+
+export const metadata: Metadata = { title: "Projects" };
+
+/** Each case study gets its own arrangement. */
+const LAYOUT: Record<ProjectId, "wide" | "left" | "right"> = {
+  vannikawachh: "wide",
+  "qwen-gate": "right",
+  speaktwin: "left",
+  secondbrain: "wide",
+  autopilot: "right",
+};
+
+function Links({ href, live }: { href?: string; live?: string }) {
+  if (!href && !live) return <p className="text-sm text-dim">Code is not public.</p>;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {live && (
+        <a href={live} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+          Live site ↗
+        </a>
+      )}
+      {href && (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-sm">
+          Code ↗
+        </a>
+      )}
+    </div>
+  );
+}
+
+function Writeup({ p, split = false }: { p: Project; split?: boolean }) {
+  return (
+    <div className={split ? "grid gap-8 lg:grid-cols-[1.4fr_1fr]" : "space-y-6"}>
+      <div className="space-y-6">
+      <div>
+        <h3 className="mb-1 text-sm font-semibold text-signal">Problem</h3>
+        <p className="text-lg leading-snug">{p.problem}</p>
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold text-signal">What was built</h3>
+        <div className="space-y-3 leading-relaxed text-paper/80">
+          {p.description.map((d) => (
+            <p key={d}>{d}</p>
+          ))}
+        </div>
+      </div>
+      </div>
+      <div className="space-y-6">
+      <ul className="space-y-1.5 text-sm text-paper/85">
+        {p.highlights.map((h) => (
+          <li key={h} className="flex gap-2.5">
+            <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 bg-signal" />
+            {h}
+          </li>
+        ))}
+      </ul>
+      <p className="border-t border-hairline pt-3 font-data text-[13px] text-dim">{p.stack.join(" / ")}</p>
+      <Links href={p.href} live={p.live} />
+      </div>
+    </div>
+  );
+}
 
 export default function ProjectsPage() {
-  useVisit("projects");
-
   return (
-    <NoteShell
-      slug="projects"
-      title="Experiments & builds"
-      subtitle="Four notes from the lab — each one shipped, each one taught me something."
-      currentId="projects"
-      hue="cyan"
-      wide
-    >
-      <div className="space-y-10">
-        {projects.map((p, i) => (
-          <motion.article
-            key={p.id}
-            id={p.id}
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
-            className="scroll-mt-24 border border-hairline bg-raised/50 hover:border-node-cyan/40 transition-colors"
-          >
-            <div className="p-6 md:p-8">
-              <div className="flex items-baseline justify-between gap-4 mb-1">
-                <h2 className="font-display text-2xl md:text-[2rem] leading-tight">
-                  {p.title}
-                </h2>
-                <span className="font-data text-[11px] text-dim shrink-0">
-                  {p.index}
-                </span>
-              </div>
-              <p className="font-data text-[10px] tracking-[0.25em] text-node-cyan mb-5">
-                {p.category.toUpperCase()}
-              </p>
-              <p className="font-body italic text-lg text-paper/85 mb-5">
-                “{p.tagline}”
-              </p>
-
-              <div className="grid md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8">
-                <div className="font-body text-[15px] leading-[1.75] text-dim space-y-4">
-                  {p.description.map((para, pi) => (
-                    <p key={pi}>{para}</p>
-                  ))}
-                </div>
-
-                <div className="md:border-l md:border-hairline md:pl-8">
-                  <p className="font-data text-[10px] tracking-[0.3em] text-dim mb-3">
-                    HIGHLIGHTS
-                  </p>
-                  <ul className="space-y-2 mb-6">
-                    {p.highlights.map((h) => (
-                      <li
-                        key={h}
-                        className="font-body text-[13.5px] text-paper/85 flex gap-2.5 leading-snug"
-                      >
-                        <span className="text-node-cyan shrink-0 mt-0.5">
-                          ◆
-                        </span>
-                        {h}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <p className="font-data text-[10px] tracking-[0.3em] text-dim mb-2">
-                    STACK
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {p.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="font-data text-[11px] px-2 py-1 border border-hairline text-dim"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <p className="font-data text-[10px] tracking-[0.3em] text-dim mb-2">
-                    LINKED TO
-                  </p>
-                  <p className="mb-6 space-x-4">
-                    {p.linkedTo.map((l) => (
-                      <WikiLink key={l} href="/about#skills">
-                        {l.toLowerCase()}
-                      </WikiLink>
-                    ))}
-                  </p>
-
-                  <a
-                    href={p.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block font-data text-xs tracking-[0.15em] border border-node-cyan/50 text-node-cyan px-5 py-3 hover:bg-node-cyan hover:text-ink transition-colors"
-                  >
-                    GITHUB ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          </motion.article>
+    <PageShell href="/projects" title="Projects" intro="Five things I've built. Each one has a small demo you can try.">
+      <ol className="mb-16 border-t border-hairline">
+        {projects.map((p) => (
+          <li key={p.id} className="border-b border-hairline">
+            <a href={`#${p.id}`} className="group grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 py-3 hover:bg-raised md:grid-cols-[3rem_12rem_1fr_auto]">
+              <span className="font-data text-sm text-signal">{p.index}</span>
+              <span className="font-semibold group-hover:text-signal">{p.title}</span>
+              <span className="col-start-2 text-sm text-dim md:col-start-auto">{p.tagline}</span>
+              <span className="hidden text-sm text-dim md:block">{p.category}</span>
+            </a>
+          </li>
         ))}
+      </ol>
+
+      <div className="space-y-24">
+        {projects.map((p) => {
+          const layout = LAYOUT[p.id];
+          return (
+            <article key={p.id} id={p.id} className="scroll-mt-28">
+              <header className="mb-6 flex items-end gap-4">
+                <span className="heading text-5xl text-signal md:text-6xl">{p.index}</span>
+                <div>
+                  <h2 className="heading text-4xl md:text-5xl">{p.title}</h2>
+                  <p className="mt-1.5 text-dim">{p.category}</p>
+                </div>
+              </header>
+              <div aria-hidden="true" className="dim-line mb-8 opacity-50" />
+              {layout === "wide" ? (
+                <div className="space-y-8">
+                  <ProjectDemo id={p.id} index={p.index} />
+                  <Writeup p={p} split />
+                </div>
+              ) : (
+                <div className="grid items-start gap-8 lg:grid-cols-2">
+                  <div className={layout === "right" ? "lg:order-2 lg:sticky lg:top-20" : "lg:sticky lg:top-20"}>
+                    <ProjectDemo id={p.id} index={p.index} />
+                  </div>
+                  <Writeup p={p} />
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
 
-      <p className="mt-10 font-body text-dim text-center">
-        More in the workshop —{" "}
-        <a
-          href={profile.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="wikilink"
-        >
-          github.com/rohanuntawale
-        </a>
-      </p>
-
-    </NoteShell>
+      <section className="mt-24" aria-labelledby="other-builds">
+        <h2 id="other-builds" className="heading mb-6 text-3xl">Other builds</h2>
+        <ul className="border-t border-hairline">
+          {otherBuilds.map((b) => (
+            <li key={b.title} className="grid gap-2 border-b border-hairline py-4 md:grid-cols-[12rem_1fr_auto] md:items-center md:gap-6">
+              <h3 className="font-semibold">{b.title}</h3>
+              <div>
+                <p className="text-paper/80">{b.summary}</p>
+                <p className="mt-1 font-data text-xs text-dim">{b.stack}</p>
+              </div>
+              <Links href={b.href} live={b.live} />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-dim">
+          Everything else is on{" "}
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="link">
+            GitHub
+          </a>
+          .
+        </p>
+      </section>
+    </PageShell>
   );
 }

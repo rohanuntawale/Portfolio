@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
-import { Fraunces, Spectral, IBM_Plex_Mono } from "next/font/google";
-import { GameProvider } from "@/lib/game-context";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { AskProvider } from "@/lib/ask-context";
-import AchievementToast from "@/components/hud/AchievementToast";
 import AskBrain from "@/components/ask/AskBrain";
-import SpaceBackground from "@/components/bg/SpaceBackground";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-fraunces",
-});
-
-const spectral = Spectral({
-  weight: ["300", "400", "600"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  variable: "--font-spectral",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -27,44 +16,33 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
+const description =
+  "Rohan Untawale builds the engineering around AI models: RAG pipelines, rate-limited LLM agents, real-time speech and vision, and a distress-response drone.";
+
 export const metadata: Metadata = {
-  title: "Rohan Untawale — Second Brain",
-  description:
-    "The knowledge-graph portfolio of Rohan Untawale, AI/ML and computer-vision engineer. Explore a living constellation of projects, skills and experience — or skip straight to the facts.",
-  keywords: [
-    "Rohan Untawale",
-    "AI engineer",
-    "Machine Learning",
-    "Computer Vision",
-    "RAG",
-    "portfolio",
-  ],
+  metadataBase: new URL("https://rohanuntawaleportfolio.vercel.app"),
+  title: { default: "Rohan Untawale, AI Engineer", template: "%s · Rohan Untawale" },
+  description,
+  keywords: ["Rohan Untawale", "AI engineer", "RAG", "LLM agents", "FastAPI", "portfolio"],
   authors: [{ name: "Rohan Ninad Untawale" }],
   openGraph: {
-    title: "Rohan Untawale — Second Brain",
-    description:
-      "An explorable knowledge graph as a portfolio: projects, skills and experience as a living constellation.",
+    title: "Rohan Untawale, AI Engineer",
+    description,
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${spectral.variable} ${plexMono.variable}`}
-    >
-      <body className="bg-ink text-paper antialiased relative min-h-screen">
-        <SpaceBackground />
-        <GameProvider>
-          <AskProvider>
-            {children}
-            <AskBrain />
-            <AchievementToast />
-          </AskProvider>
-        </GameProvider>
+    <html lang="en" className={`${archivo.variable} ${plexMono.variable}`}>
+      <body className="min-h-screen antialiased">
+        <AskProvider>
+          {children}
+          <AskBrain />
+        </AskProvider>
       </body>
     </html>
   );
