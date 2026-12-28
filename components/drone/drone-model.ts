@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { DronePartId } from "@/data/vannikawachh";
 
 /** Procedural VanniKawachh F450, in metres. The nose points along +z. */
@@ -129,19 +130,71 @@ function bladeGeometry(dir: number) {
   return geo;
 }
 
+/** Bakes static meshes that share a material into one draw call each. */
+function mergeStatic(root: THREE.Object3D, skip: Set<THREE.Object3D>, retired: Set<THREE.BufferGeometry>) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert();
+  const buckets = new Map<THREE.Material, THREE.Mesh[]>();
+  const visit = (o: THREE.Object3D) => {
+    for (const c of o.children) {
+      if (skip.has(c)) continue;
+      if (c instanceof THREE.Mesh && !Array.isArray(c.material)) {
+        const list = buckets.get(c.material) ?? [];
+        list.push(c);
+        buckets.set(c.material, list);
+      }
+      visit(c);
+    }
+  };
+  visit(root);
+  const m = new THREE.Matrix4();
+  for (const [material, meshes] of buckets) {
+    if (meshes.length < 2) continue;
+    const geos = meshes.map((mesh) => {
+      const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      for (const name of Object.keys(g.attributes)) {
+        if (name !== "position" && name !== "normal" && name !== "uv") g.deleteAttribute(name);
+      }
+      if (!g.attributes.uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      g.clearGroups();
+      g.applyMatrix4(m.multiplyMatrices(inv, mesh.matrixWorld));
+      return g;
+    });
+    const merged = mergeGeometries(geos, false);
+    geos.forEach((g) => g.dispose());
+    if (!merged) continue;
+    for (const mesh of meshes) {
+      mesh.removeFromParent();
+      retired.add(mesh.geometry);
+    }
+    root.add(new THREE.Mesh(merged, material));
+  }
+}
+
 export function buildDroneModel(): DroneModel {
   const group = new THREE.Group();
   const textures: THREE.Texture[] = [];
   const partMats = new Map<DronePartId, THREE.MeshStandardMaterial[]>();
 
+  const shared = new Map<string, THREE.MeshStandardMaterial>();
   const mat = (
     color: number,
     roughness = 0.5,
     metalness = 0,
     extra: THREE.MeshStandardMaterialParameters = {},
-  ) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+  ) => {
+    if (Object.keys(extra).length) return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+    const key = `${color}-${roughness}-${metalness}`;
+    let m = shared.get(key);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+      shared.set(key, m);
+    }
+    return m;
+  };
 
-  const partMat = (id: DronePartId, m: THREE.MeshStandardMaterial) => {
+  const partMat = (id: DronePartId, base: THREE.MeshStandardMaterial) => {
+    const m = base.clone();
     const list = partMats.get(id) ?? [];
     list.push(m);
     partMats.set(id, list);
@@ -342,6 +395,14 @@ export function buildDroneModel(): DroneModel {
     frame: anchor(-0.1, 0.01, -0.1),
   };
 
+  const retired = new Set<THREE.BufferGeometry>();
+  for (const r of rotors) mergeStatic(r.rotor, new Set(), retired);
+  mergeStatic(group, new Set(rotors.map((r) => r.rotor)), retired);
+  group.traverse((o) => {
+    if (o instanceof THREE.Mesh) retired.delete(o.geometry);
+  });
+  retired.forEach((g) => g.dispose());
+
   let lit: DronePartId | null = null;
 
   return {
@@ -360,7 +421,7 @@ export function buildDroneModel(): DroneModel {
       if (lit) for (const m of partMats.get(lit) ?? []) m.emissive.setHex(0x000000);
       if (id) {
         for (const m of partMats.get(id) ?? []) {
-          m.emissive.setHex(0xf0532d);
+          m.emissive.setHex(0xd93a2b);
           m.emissiveIntensity = 0.22;
         }
       }

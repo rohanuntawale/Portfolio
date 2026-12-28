@@ -57,7 +57,7 @@ export default function SpeakDemo({ inView, reduced }: DemoProps) {
     const W = c.width;
     const H = c.height;
     g.clearRect(0, 0, W, H);
-    g.strokeStyle = "#f0532d";
+    g.strokeStyle = "#e5483a";
     g.lineWidth = 2;
     g.beginPath();
     const a = audio.current;
@@ -107,15 +107,15 @@ export default function SpeakDemo({ inView, reduced }: DemoProps) {
 
       <div className="grid grid-cols-[7rem_1fr] gap-3">
         <svg viewBox="0 0 120 140" className="w-full border border-hairline bg-ink" role="img" aria-label={`Pose skeleton, ${s.name.toLowerCase()}`}>
-          <g stroke="#ece6da" strokeWidth="2" fill="none">
+          <g stroke="#ece6d6" strokeWidth="2" fill="none">
             <path d={`M${head.x} ${head.y + 10} L60 ${sh.y}`} />
             <path d={`M38 ${sh.y} L82 ${sh.y + s.slouch * 6}`} />
             <path d={`M38 ${sh.y} L30 90 L${36 + sway} 112 M82 ${sh.y + s.slouch * 6} L92 90 L${86 - sway} 112`} />
             <path d={`M38 ${sh.y} L46 118 L74 118 L82 ${sh.y + s.slouch * 6}`} />
           </g>
-          <circle cx={head.x} cy={head.y} r="10" fill="none" stroke="#f0532d" strokeWidth="2" />
+          <circle cx={head.x} cy={head.y} r="10" fill="none" stroke="#e5483a" strokeWidth="2" />
           {[[38, sh.y], [82, sh.y + s.slouch * 6], [30, 90], [92, 90], [46, 118], [74, 118]].map(([x, y], i) => (
-            <rect key={i} x={x - 2.5} y={y - 2.5} width="5" height="5" fill="#f0532d" />
+            <rect key={i} x={x - 2.5} y={y - 2.5} width="5" height="5" fill="#e5483a" />
           ))}
         </svg>
         <div className="flex min-w-0 flex-col gap-2">

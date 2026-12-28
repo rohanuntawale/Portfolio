@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function FactsPage() {
   return (
-    <PageShell href="/facts" title={profile.shortName} intro={`${profile.role} · ${profile.base}`}>
-      <div className="print-sheet max-w-3xl">
+    <PageShell href="/facts" title={profile.shortName} kicker="Timing sheet" intro={`${profile.role} · ${profile.base}`}>
+      <div className="print-sheet max-w-4xl border border-hairline bg-raised p-5 md:p-8">
         <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>
           <a href={profile.github} className="link">GitHub</a>
@@ -22,11 +22,11 @@ export default function FactsPage() {
           <a href={profile.resumeUrl} download className="btn btn-sm no-print">Download PDF</a>
         </div>
 
-        <Section title="Summary">
+        <Section n={1} title="Summary">
           <p className="leading-relaxed text-paper/85">{profile.bio.join(" ")} {profile.availability}</p>
         </Section>
 
-        <Section title="Skills">
+        <Section n={2} title="Skills">
           <dl className="space-y-2">
             {skillGroups.map((g) => (
               <div key={g.id} className="grid gap-1 sm:grid-cols-[13rem_1fr]">
@@ -37,7 +37,7 @@ export default function FactsPage() {
           </dl>
         </Section>
 
-        <Section title="Experience and education">
+        <Section n={3} title="Experience and education">
           <ul className="space-y-6">
             {seasons.map((s) => (
               <li key={s.id}>
@@ -59,11 +59,12 @@ export default function FactsPage() {
           </ul>
         </Section>
 
-        <Section title="Projects">
+        <Section n={4} title="Projects">
           <ul className="space-y-5">
             {projects.map((p) => (
               <li key={p.id}>
                 <h3 className="font-semibold">
+                  <span className="mr-2 font-data text-sm text-signal">{p.index}</span>
                   {p.title} <span className="font-normal text-dim">· {p.category}</span>
                 </h3>
                 <p className="mt-1 text-paper/80">{p.description[0]}</p>
@@ -73,7 +74,7 @@ export default function FactsPage() {
           </ul>
         </Section>
 
-        <Section title="Activities and languages">
+        <Section n={5} title="Activities and languages">
           <ul className="text-paper/80">
             {trophies.map((t) => (
               <li key={t.title}>{t.place}, {t.title} ({t.event})</li>
@@ -86,10 +87,13 @@ export default function FactsPage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-10">
-      <h2 className="mb-4 border-b border-hairline pb-2 text-lg font-semibold text-signal">{title}</h2>
+    <section className="mb-10 last:mb-0">
+      <h2 className="mb-4 flex items-center gap-3 border-b border-hairline pb-2">
+        <span aria-hidden="true" className="sector no-print">S{n}</span>
+        <span className="heading text-2xl">{title}</span>
+      </h2>
       {children}
     </section>
   );

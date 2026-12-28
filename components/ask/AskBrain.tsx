@@ -86,6 +86,7 @@ function Menu() {
         className="w-full max-w-xl border border-dim bg-raised"
         onMouseDown={(e) => e.stopPropagation()}
       >
+        <div aria-hidden="true" className="kerb" />
         <div className="flex items-center border-b border-hairline">
           <input
             ref={input}
@@ -128,7 +129,7 @@ function Menu() {
                   className={`flex w-full items-baseline justify-between gap-4 px-4 py-2 text-left text-sm ${i === sel ? "bg-signal text-ink" : ""}`}
                 >
                   <span className="truncate">{it.label}</span>
-                  <span className={`shrink-0 text-xs ${i === sel ? "" : "text-dim"}`}>{it.hint}</span>
+                  <span className={`shrink-0 font-data text-[11px] ${i === sel ? "" : "text-dim"}`}>{it.hint}</span>
                 </button>
               </li>
             ))}

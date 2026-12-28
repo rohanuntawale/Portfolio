@@ -150,3 +150,67 @@ test("retrieval ranks the relevant note and pitch detection finds a tone", () =>
   assert.ok(Math.abs(demos.estimatePitch(tone, rate) - 200) < 5);
   assert.equal(demos.estimatePitch(new Float32Array(2048), rate), 0);
 });
+
+const circuit = load("lib/circuit");
+
+function makeCircuit() {
+  const { skillAreas } = load("data/graph");
+  const nodes = circuit.createNodes(projects.map((p) => p.id), skillAreas.map((s) => s.id));
+  const idx = new Map(nodes.map((n, i) => [n.id, i]));
+  const edges = graphEdges.map(([a, b]) => circuit.createEdge(nodes, idx.get(a), idx.get(b)));
+  return { nodes, edges, idx };
+}
+
+test("the starting circuit is settled and inside its bounds", () => {
+  const { nodes, edges } = makeCircuit();
+  assert.equal(nodes.length, graphNodes.length);
+  assert.deepEqual(nodes.map((n) => n.id), graphNodes.map((n) => n.id));
+  assert.equal(circuit.stepCircuit(nodes, edges, -1, 1 / 60), 0);
+  for (const n of nodes) assert.ok(Math.abs(n.x) <= circuit.BOUNDS.x && Math.abs(n.z) <= circuit.BOUNDS.z);
+});
+
+test("dragging a corner moves its neighbours and the layout settles", () => {
+  const { nodes, edges, idx } = makeCircuit();
+  const hw = idx.get("hardware");
+  const before = { ...nodes[hw] };
+  const c = circuit.clampToBounds(-8.6, -4);
+  nodes[0].x = c.x;
+  nodes[0].z = c.z;
+  for (let i = 0; i < 60; i++) circuit.stepCircuit(nodes, edges, 0, 1 / 60);
+  assert.ok(Math.hypot(nodes[hw].x - before.x, nodes[hw].z - before.z) > 0.1);
+  assert.equal(nodes[0].x, c.x);
+  let motion = 1;
+  for (let i = 0; i < 600 && motion > 0.0005; i++) motion = circuit.stepCircuit(nodes, edges, -1, 1 / 60);
+  assert.ok(motion <= 0.0005, `still moving ${motion}`);
+  assert.deepEqual(circuit.clampToBounds(100, -100), { x: circuit.BOUNDS.x, z: -circuit.BOUNDS.z });
+});
+
+test("the track spline passes through every corner", () => {
+  const { nodes } = makeCircuit();
+  const corners = nodes.filter((n) => n.kind === "project");
+  const out = circuit.sampleLoop(corners, new Float32Array(200));
+  corners.forEach((n, i) => {
+    assert.ok(Math.abs(out[i * 40] - n.x) < 1e-4 && Math.abs(out[i * 40 + 1] - n.z) < 1e-4);
+  });
+});
+
+test("3D rendering caps pixel ratio and loads lazily", () => {
+  const { pixelRatioFor } = load("lib/quality");
+  assert.equal(pixelRatioFor("high", 3), 1.5);
+  assert.equal(pixelRatioFor("low", 3), 1);
+  for (const f of ["components/drone/Drone3D.tsx", "components/graph/BrainGraph.tsx", "components/portrait/DriverCard.tsx", "components/stage/StageProvider.tsx"]) {
+    const src = readFileSync(path.join(root, f), "utf8");
+    assert.doesNotMatch(src, /^import (?!type)[^;]*from "(three|[^"]*scene|\.\/stage)"/m, f);
+  }
+  const drone = readFileSync(path.join(root, "components/drone/drone-scene.ts"), "utf8");
+  assert.doesNotMatch(drone, /mousemove|pointermove|OrbitControls/);
+});
+
+test("moving a corner carries its neighbours along", () => {
+  const { nodes, edges, idx } = makeCircuit();
+  const llm = { ...nodes[idx.get("llm")] };
+  const next = { ...nodes[2] };
+  circuit.moveNode(nodes, edges, 1, nodes[1].x + 1, nodes[1].z);
+  assert.ok(nodes[idx.get("llm")].x > llm.x);
+  assert.ok(nodes[2].x > next.x);
+});

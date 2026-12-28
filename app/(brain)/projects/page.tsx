@@ -38,11 +38,11 @@ function Writeup({ p, split = false }: { p: Project; split?: boolean }) {
     <div className={split ? "grid gap-8 lg:grid-cols-[1.4fr_1fr]" : "space-y-6"}>
       <div className="space-y-6">
       <div>
-        <h3 className="mb-1 text-sm font-semibold text-signal">Problem</h3>
+        <h3 className="mb-1.5 font-data text-xs uppercase tracking-wider text-signal">Problem</h3>
         <p className="text-lg leading-snug">{p.problem}</p>
       </div>
       <div>
-        <h3 className="mb-2 text-sm font-semibold text-signal">What was built</h3>
+        <h3 className="mb-2 font-data text-xs uppercase tracking-wider text-signal">What was built</h3>
         <div className="space-y-3 leading-relaxed text-paper/80">
           {p.description.map((d) => (
             <p key={d}>{d}</p>
@@ -68,19 +68,25 @@ function Writeup({ p, split = false }: { p: Project; split?: boolean }) {
 
 export default function ProjectsPage() {
   return (
-    <PageShell href="/projects" title="Projects" intro="Five things I've built. Each one has a small demo you can try.">
-      <ol className="mb-16 border-t border-hairline">
+    <PageShell href="/projects" title="Projects" kicker="Race programme" intro="Five things I've built. Each one has a small demo you can try.">
+      <div className="mb-16 border border-hairline bg-raised">
+      <div className="flex justify-between border-b border-hairline bg-ink px-3 py-2 font-data text-[11px] uppercase tracking-wider text-dim">
+        <span>Entry list</span>
+        <span>{projects.length} corners</span>
+      </div>
+      <ol>
         {projects.map((p) => (
-          <li key={p.id} className="border-b border-hairline">
-            <a href={`#${p.id}`} className="group grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 py-3 hover:bg-raised md:grid-cols-[3rem_12rem_1fr_auto]">
-              <span className="font-data text-sm text-signal">{p.index}</span>
-              <span className="font-semibold group-hover:text-signal">{p.title}</span>
+          <li key={p.id} className="border-b border-hairline last:border-b-0">
+            <a href={`#${p.id}`} className="group grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 px-3 py-3 hover:bg-ink md:grid-cols-[3rem_12rem_1fr_auto]">
+              <span className="sector self-center">{p.index}</span>
+              <span className="heading text-xl group-hover:text-signal">{p.title}</span>
               <span className="col-start-2 text-sm text-dim md:col-start-auto">{p.tagline}</span>
-              <span className="hidden text-sm text-dim md:block">{p.category}</span>
+              <span className="hidden font-data text-xs text-dim md:block">{p.category}</span>
             </a>
           </li>
         ))}
       </ol>
+      </div>
 
       <div className="space-y-24">
         {projects.map((p) => {
@@ -88,13 +94,19 @@ export default function ProjectsPage() {
           return (
             <article key={p.id} id={p.id} className="scroll-mt-28">
               <header className="mb-6 flex items-end gap-4">
-                <span className="heading text-5xl text-signal md:text-6xl">{p.index}</span>
+                <span className="flex flex-col">
+                  <span className="font-data text-[10px] uppercase tracking-wider text-dim">Corner</span>
+                  <span className="heading text-5xl text-signal md:text-6xl">{p.index}</span>
+                </span>
                 <div>
                   <h2 className="heading text-4xl md:text-5xl">{p.title}</h2>
                   <p className="mt-1.5 text-dim">{p.category}</p>
                 </div>
               </header>
-              <div aria-hidden="true" className="dim-line mb-8 opacity-50" />
+              <div aria-hidden="true" className="mb-8 flex h-1.5">
+                <span className="kerb w-32" />
+                <span className="mt-auto h-px flex-1 bg-hairline" />
+              </div>
               {layout === "wide" ? (
                 <div className="space-y-8">
                   <ProjectDemo id={p.id} index={p.index} />
@@ -114,7 +126,7 @@ export default function ProjectsPage() {
       </div>
 
       <section className="mt-24" aria-labelledby="other-builds">
-        <h2 id="other-builds" className="heading mb-6 text-3xl">Other builds</h2>
+        <h2 id="other-builds" className="heading mb-6 text-4xl">Support races</h2>
         <ul className="border-t border-hairline">
           {otherBuilds.map((b) => (
             <li key={b.title} className="grid gap-2 border-b border-hairline py-4 md:grid-cols-[12rem_1fr_auto] md:items-center md:gap-6">

@@ -8,16 +8,20 @@ export const contentType = "image/png";
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#1a1816", color: "#ece6da", padding: 72 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 28, color: "#a39b8e" }}>
-          <div style={{ width: 24, height: 24, background: "#f0532d" }} />
-          {`${profile.role} · ${profile.base}`}
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#101827", color: "#ece6d6", padding: 72, borderLeft: "18px solid #d93a2b" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 28, color: "#a3abba" }}>
+          <div style={{ display: "flex" }}>{`${profile.role} · ${profile.base}`}</div>
+          <div style={{ display: "flex", fontSize: 96, fontWeight: 700, fontStyle: "italic", color: "#ece6d6" }}>44</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: -3 }}>{profile.shortName}</div>
+          <div style={{ fontSize: 104, fontWeight: 700, fontStyle: "italic", textTransform: "uppercase" }}>{profile.shortName}</div>
           <div style={{ marginTop: 24, fontSize: 34, lineHeight: 1.3, maxWidth: 980 }}>{profile.headline}</div>
         </div>
-        <div style={{ display: "flex", height: 8, width: 240, background: "#f0532d" }} />
+        <div style={{ display: "flex", height: 12 }}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} style={{ width: 36, height: 12, background: i % 2 ? "#ece6d6" : "#d93a2b" }} />
+          ))}
+        </div>
       </div>
     ),
     size,

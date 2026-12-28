@@ -11,8 +11,12 @@ const years = Array.from({ length: TO - FROM + 1 }, (_, i) => FROM + i);
 
 export default function JourneyPage() {
   return (
-    <PageShell href="/journey" title="Journey" intro="Work and education, drawn to scale.">
+    <PageShell href="/journey" title="Journey" kicker="Season calendar" intro="Work and education, drawn to scale.">
       <figure className="panel mb-14 p-4 md:p-6" aria-label="Timeline from 2020 to 2028">
+        <figcaption className="mb-5 flex justify-between font-data text-[11px] uppercase tracking-wider text-dim">
+          <span>Calendar</span>
+          <span>{FROM}–{TO}</span>
+        </figcaption>
         <div className="relative space-y-3">
           {[...seasons].reverse().map((s) => (
             <a key={s.id} href={`#${s.id}`} className="group relative block h-10">
@@ -39,12 +43,16 @@ export default function JourneyPage() {
         </div>
       </figure>
 
-      <ol className="space-y-12">
-        {seasons.map((s) => (
-          <li key={s.id} id={s.id} className="grid scroll-mt-28 gap-2 md:grid-cols-[12rem_1fr] md:gap-8">
-            <p className="font-data text-sm text-signal">{s.period}</p>
+      <ol className="border-t border-hairline">
+        {seasons.map((s, i) => (
+          <li key={s.id} id={s.id} className="grid scroll-mt-28 gap-3 border-b border-hairline py-8 md:grid-cols-[12rem_1fr] md:gap-8">
             <div>
-              <h2 className="heading text-2xl md:text-3xl">{s.title}</h2>
+              <p className="font-data text-[11px] uppercase tracking-wider text-dim">Round</p>
+              <p className={`heading text-5xl ${s.kind === "internship" ? "text-signal" : "text-paper"}`}>{String(seasons.length - i).padStart(2, "0")}</p>
+              <p className="mt-2 font-data text-sm text-dim">{s.period}</p>
+            </div>
+            <div>
+              <h2 className="heading text-3xl md:text-4xl">{s.title}</h2>
               <p className="mt-1.5 text-dim">
                 {s.org}
                 {s.result && <span className="ml-2 font-data text-sm text-paper/80">{s.result}</span>}

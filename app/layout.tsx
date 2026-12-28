@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import { AskProvider } from "@/lib/ask-context";
 import AskBrain from "@/components/ask/AskBrain";
 import "./globals.css";
 
-const archivo = Archivo({
+const barlow = Barlow({
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-barlow",
 });
 
-const plexMono = IBM_Plex_Mono({
-  weight: ["400", "500"],
+const barlowCondensed = Barlow_Condensed({
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
-  variable: "--font-plex-mono",
+  variable: "--font-barlow-condensed",
+});
+
+const jetbrains = JetBrains_Mono({
+  weight: ["400", "600"],
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
 });
 
 const description =
@@ -37,7 +44,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${barlow.variable} ${barlowCondensed.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen antialiased">
         <AskProvider>
           {children}

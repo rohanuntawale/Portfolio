@@ -16,12 +16,12 @@ export default function DemoFrame({
   const reduced = useReducedMotion();
   return (
     <figure ref={ref} className="panel" data-demo={index}>
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline px-4 py-2.5 text-sm">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline bg-ink px-4 py-2.5 text-sm">
         <span className="font-semibold">
-          <span className="mr-2 font-data text-xs font-normal text-signal">Fig. {index}</span>
+          <span className="mr-2 font-data text-xs font-semibold uppercase text-signal">Lap {index}</span>
           {title}
         </span>
-        <span className="text-xs text-dim">Illustration</span>
+        <span className="font-data text-[11px] uppercase tracking-wider text-dim">Illustration</span>
       </figcaption>
       <div className="p-4">{children({ inView, reduced })}</div>
     </figure>

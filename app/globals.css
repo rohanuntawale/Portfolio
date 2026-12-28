@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #1a1816;
-  --color-raised: #22201d;
-  --color-hairline: #3a3631;
-  --color-paper: #ece6da;
-  --color-dim: #a39b8e;
-  --color-signal: #f0532d;
-  --color-ok: #9dbb6a;
+  --color-ink: #101827;
+  --color-raised: #172134;
+  --color-hairline: #2c3a52;
+  --color-paper: #ece6d6;
+  --color-dim: #a3abba;
+  --color-signal: #e5483a;
+  --color-timing: #a48be0;
+  --color-ok: #8fbf7a;
   --color-warn: #e3b341;
 
-  --font-display: var(--font-archivo), system-ui, sans-serif;
-  --font-body: var(--font-archivo), system-ui, sans-serif;
-  --font-data: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
+  --font-body: var(--font-barlow), system-ui, sans-serif;
+  --font-data: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 html {
@@ -27,10 +28,10 @@ html {
 
 body {
   background-color: var(--color-ink);
-  background-image:
-    linear-gradient(rgba(236, 230, 218, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 230, 218, 0.035) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-image: url("/star-chart.svg");
+  background-size: 1400px 1400px;
+  background-position: center -200px;
+  background-repeat: no-repeat;
   color: var(--color-paper);
   font-family: var(--font-body);
   overflow-x: hidden;
@@ -96,25 +97,31 @@ body {
     border: 1px solid var(--color-hairline);
     background: var(--color-raised);
   }
+  /* Kerb stripe, as on a race circuit. */
+  .kerb {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--color-signal) 0 18px, var(--color-paper) 18px 36px);
+  }
+  .sector {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding-inline: 0.35rem;
+    background: var(--color-signal);
+    color: var(--color-ink);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
   .heading {
     font-family: var(--font-display);
     font-weight: 700;
-    font-stretch: 88%;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  /* Dimension line with end ticks, as on a technical drawing. */
-  .dim-line {
-    position: relative;
-    height: 9px;
-    border-inline: 1px solid var(--color-dim);
-  }
-  .dim-line::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 4px;
-    border-top: 1px solid var(--color-dim);
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.95;
   }
 }
 

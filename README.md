@@ -1,8 +1,9 @@
 # Rohan Untawale — Portfolio
 
-Portfolio of Rohan Untawale, an AI engineer. The landing page pairs a map of
-projects and skills with a 3D model of the VanniKawachh drone, and each project
-has a small interactive demo.
+Portfolio of Rohan Untawale, an AI engineer, styled as a night race. The
+landing page has a 3D driver card, a draggable race circuit of projects and
+skills over a star chart, and a 3D model of the VanniKawachh drone. Each
+project has a small interactive demo.
 
 > **Live:** https://rohanuntawaleportfolio.vercel.app
 
@@ -10,8 +11,8 @@ has a small interactive demo.
 
 - [Next.js 15](https://nextjs.org/) (App Router) and TypeScript
 - [Tailwind CSS v4](https://tailwindcss.com/)
-- [Three.js](https://threejs.org/) for the drone
-- Archivo and IBM Plex Mono via `next/font`
+- [Three.js](https://threejs.org/) for the landing-page 3D scenes
+- Barlow, Barlow Condensed and JetBrains Mono via `next/font`
 
 ## Getting started
 
@@ -40,12 +41,14 @@ npm run start        # serve the production build
 ```
 app/                  landing page and (brain)/ pages
 components/drone/     3D drone model and panel
-components/graph/     project and skill map
+components/graph/     draggable project and skill circuit
+components/portrait/  3D driver card
+components/stage/     shared WebGL stage and scenes
 components/demos/     interactive project demos
 components/ask/       Ctrl/Cmd+K search and question menu
 components/nav/       navigation and page shell
-lib/                  mission, demo and question logic
-public/               resume and project photos
+lib/                  circuit, mission, demo and question logic
+public/               resume, portrait cutout, star chart and project photos
 ```
 
 ## Deployment

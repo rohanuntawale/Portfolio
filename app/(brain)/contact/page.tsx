@@ -11,8 +11,8 @@ export default function ContactPage() {
     { label: "LinkedIn", value: "linkedin.com/in/rohan-untawale", href: profile.linkedin },
   ];
   return (
-    <PageShell href="/contact" title="Contact" intro={profile.availability}>
-      <a href={`mailto:${profile.email}`} className="heading block break-all text-[clamp(1.6rem,5.5vw,4rem)] text-signal hover:text-paper">
+    <PageShell href="/contact" title="Contact" kicker="Pit radio" intro={profile.availability}>
+      <a href={`mailto:${profile.email}`} className="heading block break-all text-[clamp(1.8rem,6vw,4.5rem)] normal-case text-signal hover:text-paper">
         {profile.email}
       </a>
       <div className="mt-6 flex flex-wrap gap-2">
@@ -26,14 +26,14 @@ export default function ContactPage() {
         {rows.map((r) => (
           <li key={r.label} className="border-b border-hairline">
             <a href={r.href} target="_blank" rel="noopener noreferrer" className="flex flex-wrap items-baseline justify-between gap-2 py-4 hover:text-signal">
-              <span className="text-lg font-semibold">{r.label}</span>
+              <span className="heading text-2xl">{r.label}</span>
               <span className="font-data text-sm text-dim">{r.value} ↗</span>
             </a>
           </li>
         ))}
         <li className="border-b border-hairline">
           <a href={profile.resumeUrl} download className="flex flex-wrap items-baseline justify-between gap-2 py-4 hover:text-signal">
-            <span className="text-lg font-semibold">Resume</span>
+            <span className="heading text-2xl">Resume</span>
             <span className="font-data text-sm text-dim">PDF ↓</span>
           </a>
         </li>
