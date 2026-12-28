@@ -100,47 +100,24 @@ export default function Drone3D({ className = "" }: { className?: string }) {
       metalness: 0.95,
     });
 
-    // Dynamic status lights (subtle indicator, not intense glow)
-    const statusIndicatorMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7, transparent: true, opacity: 0.8 });
-    const warningIndicatorMat = new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.8 });
-
-    // Lighting - Cinematic & Realistic
-    const ambientLight = new THREE.AmbientLight(0x404040, 1.5); // Soft overall fill
-    scene.add(ambientLight);
-
-    const keyLight = new THREE.DirectionalLight(0xffe0c6, 3.0); // Warmer, directional key light
-    keyLight.position.set(8, 12, 6);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 50;
-    keyLight.shadow.camera.left = -15;
-    keyLight.shadow.camera.right = 15;
-    keyLight.shadow.camera.top = 15;
-    keyLight.shadow.camera.bottom = -15;
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0xa78bfa, 2.5); // Violet rim
-    rimLight.position.set(-10, 5, -10);
-    scene.add(rimLight);
-
-    const fillLight = new THREE.DirectionalLight(0x93c5fd, 1.0); // Blue-ish fill
-    fillLight.position.set(0, -8, 2);
-    scene.add(fillLight);
-
-    // Ground plane for shadows
-    const groundGeo = new THREE.PlaneGeometry(50, 50);
-    const groundMat = new THREE.ShadowMaterial({ opacity: 0.1 }); // Less intense shadow material
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -3;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    // Drone Root Group
-    const droneGroup = new THREE.Group();
-    scene.add(droneGroup);
+    const rotorMat = new THREE.MeshBasicMaterial({
+      color: 0x5fd4f4,
+      transparent: true,
+      opacity: 0.25,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const glowCyanMat = new THREE.MeshBasicMaterial({ color: 0x5fd4f4 });
+    const glowGreenMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7, transparent: true });
+    const glowRedMat = new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true });
+    const engineGlowMat = (color: number) =>
+      new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
 
     // Central Fuselage
     const bodyGeo = new THREE.BoxGeometry(1.3, 0.32, 1.6);
@@ -177,98 +154,17 @@ export default function Drone3D({ className = "" }: { className?: string }) {
     payloadMesh.receiveShadow = true;
     droneGroup.add(payloadMesh);
 
-    // Safety/Status indicators
-    const indicatorGeo = new THREE.SphereGeometry(0.15, 16, 16);
-    const indicator1 = new THREE.Mesh(indicatorGeo, statusIndicatorMat);
-    indicator1.position.set(0, -0.35, 0.44);
-    droneGroup.add(indicator1);
+    // Pulsing cross on the payload box
+    const crossGeo = new THREE.BoxGeometry(0.3, 0.08, 0.08);
+    const crossMesh1 = new THREE.Mesh(crossGeo, glowGreenMat);
+    crossMesh1.position.set(0, -0.35, 0.4);
+    droneGroup.add(crossMesh1);
 
-    const indicator2 = new THREE.Mesh(indicatorGeo, warningIndicatorMat);
-    indicator2.position.set(0, -0.35, 0.44);
-    droneGroup.add(indicator2);
+    const crossMesh2 = new THREE.Mesh(crossGeo, glowGreenMat);
+    crossMesh2.rotation.z = Math.PI / 2;
+    crossMesh2.position.set(0, -0.35, 0.4);
+    droneGroup.add(crossMesh2);
 
-    // Arms & Rotors
-    const rotors: THREE.Mesh[] = [];
-    const motors: THREE.Mesh[] = [];
-    const navLeds: THREE.Mesh[] = [];
-
-    const armPositions = [
-      { x: 1.3, z: 1.3, status: statusIndicatorMat },   // Front Right
-      { x: -1.3, z: 1.3, status: warningIndicatorMat },    // Front Left
-      { x: 1.3, z: -1.3, status: statusIndicatorMat },  // Rear Right
-      { x: -1.3, z: -1.3, status: warningIndicatorMat },   // Rear Left
-    ];
-
-    armPositions.forEach((pos, idx) => {
-      // Carbon arm tube
-      const armGeo = new THREE.CylinderGeometry(0.07, 0.07, 1.5, 8);
-      const arm = new THREE.Mesh(armGeo, armMat);
-      arm.position.set(pos.x * 0.4, 0, pos.z * 0.4);
-      arm.rotation.z = Math.PI / 2;
-      arm.rotation.y = idx % 2 === 0 ? -Math.PI / 4 : Math.PI / 4;
-      arm.castShadow = true;
-      droneGroup.add(arm);
-
-      // Motor pod
-      const motorGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.3, 16);
-      const motor = new THREE.Mesh(motorGeo, motorMat);
-      motor.position.set(pos.x, 0.13, pos.z);
-      motor.castShadow = true;
-      droneGroup.add(motor);
-      motors.push(motor);
-
-      // Blinking Navigation LED
-      const ledGeo = new THREE.SphereGeometry(0.07, 8, 8);
-      const led = new THREE.Mesh(ledGeo, pos.status);
-      led.position.set(pos.x, -0.13, pos.z);
-      droneGroup.add(led);
-      navLeds.push(led);
-
-      // Spinning Propeller disc
-      const propGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.02, 32);
-      const prop = new THREE.Mesh(propGeo, new THREE.MeshBasicMaterial({ color: 0x5fd4f4, transparent: true, opacity: 0.2 }));
-      prop.position.set(pos.x, 0.32, pos.z);
-      droneGroup.add(prop);
-      rotors.push(prop);
-    });
-
-    // Camera gimbal (front)
-    const cameraGeo = new THREE.SphereGeometry(0.18, 16, 16);
-    const cameraMesh = new THREE.Mesh(cameraGeo, carbonMat);
-    cameraMesh.position.set(0, -0.13, 0.85);
-    cameraMesh.castShadow = true;
-    droneGroup.add(cameraMesh);
-
-    const lensGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.1, 16);
-    const lensMesh = new THREE.Mesh(lensGeo, statusIndicatorMat); // Use status color for lens
-    lensMesh.rotation.x = Math.PI / 2;
-    lensMesh.position.set(0, -0.13, 1.05);
-    droneGroup.add(lensMesh);
-
-    // Landing gear struts
-    const strutGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.55, 8);
-    const strutPositions = [
-      { x: 1.2, z: 1.2 },
-      { x: -1.2, z: 1.2 },
-      { x: 1.2, z: -1.2 },
-      { x: -1.2, z: -1.2 },
-    ];
-    strutPositions.forEach((p) => {
-      const strut = new THREE.Mesh(strutGeo, armMat);
-      strut.position.set(p.x, -0.58, p.z);
-      strut.castShadow = true;
-      droneGroup.add(strut);
-
-      const footGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.04, 16);
-      const foot = new THREE.Mesh(footGeo, armMat);
-      foot.position.set(p.x, -0.88, p.z);
-      foot.castShadow = true;
-      droneGroup.add(foot);
-    });
-// End of setup...
-
-
-    // 2. Arms & Rotors
     const rotors: THREE.Mesh[] = [];
     const motors: THREE.Mesh[] = [];
     const engineGlows: THREE.Mesh[] = [];

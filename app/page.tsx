@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import BrainGraph from "@/components/graph/BrainGraph";
-import AuroraBackground from "@/components/graph/AuroraBackground";
+import Drone3D from "@/components/drone/Drone3D";
 import { useAsk } from "@/lib/ask-context";
 import { profile } from "@/data/profile";
 
@@ -19,22 +19,24 @@ export default function Landing() {
 
   return (
     <main className="relative h-dvh overflow-hidden">
-      {/* layer 0 — liquid aurora beneath everything */}
-      <AuroraBackground />
-
-      {/* layer 1 — vignette to calm the center reading area */}
+      {/* layer 0 — subtle center vignette for graph readability over space bg */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-[1] pointer-events-none"
         style={{
           background:
-            "radial-gradient(85% 75% at 50% 42%, transparent 46%, rgba(10,14,22,0.82) 100%)",
+            "radial-gradient(80% 70% at 50% 45%, transparent 40%, rgba(5,6,10,0.7) 100%)",
         }}
       />
 
-      {/* layer 2 — interactive constellation */}
+      {/* layer 1 — interactive constellation */}
       <div className="absolute inset-0 z-[2]">
         <BrainGraph />
+      </div>
+
+      {/* layer 1.5 — interactive 3D drone (bottom right) */}
+      <div className="absolute bottom-8 right-4 md:bottom-14 md:right-10 z-[10] w-[300px] md:w-[360px] h-[260px] md:h-[300px]">
+        <Drone3D />
       </div>
 
       {/* identity — its own quiet plate, top left */}
@@ -45,7 +47,7 @@ export default function Landing() {
         className="absolute top-0 left-0 z-20 p-6 md:p-10 pointer-events-none"
       >
         <div
-          className="backdrop-blur-md bg-ink/40 border border-hairline/60 rounded-2xl px-6 py-5 md:px-8 md:py-6"
+          className="backdrop-blur-md bg-ink/50 border border-hairline/60 rounded-2xl px-6 py-5 md:px-8 md:py-6"
           aria-hidden="true"
         >
           <h1 className="font-display italic text-2xl md:text-[2.6rem] leading-tight text-paper">

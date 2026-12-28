@@ -39,6 +39,11 @@ const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 
 // map a topic/tech in the question to the project it belongs to
 const PROJECT_MATCH: { id: string; kw: string[] }[] = [
+  // First, so "autonomous drone" or "drone computer vision" is not claimed by another project.
+  {
+    id: "vannikawachh",
+    kw: ["vannikawachh", "vanni", "drone", "quadrotor", "quadcopter", "uav", "pixhawk", "px4", "ros 2", "ros2", "mavlink", "aruco", "robotics"],
+  },
   {
     id: "gesture",
     kw: ["computer vision", "cv", "opencv", "gesture", "camera", "image processing", "touchless", "vision"],
@@ -51,13 +56,9 @@ const PROJECT_MATCH: { id: string; kw: string[] }[] = [
     id: "autopilot",
     kw: ["pathfinding", "a*", "astar", "a star", "autopilot", "navigation", "simulation", "pygame", "traffic", "autonomous"],
   },
-  {
-    id: "auramed",
-    kw: ["auramed", "fastapi", "react", "full stack", "full-stack", "hospital", "opd", "patient", "queue", "pwa", "offline", "healthcare", "typescript"],
-  },
 ];
 
-const projectById = (id: string) => projects.find((p) => p.id === id)!;
+const projectById = (id: string) => projects.find((p) => p.id === id);
 const projectSource = (id: string): Source => ({
   label: id,
   href: `/projects#${id}`,
@@ -115,6 +116,7 @@ export function ask(raw: string): Answer {
   for (const pm of PROJECT_MATCH) {
     if (pm.kw.some((k) => q.includes(k))) {
       const p = projectById(pm.id);
+      if (!p) continue;
       return {
         text: `${p.title} — "${p.tagline}" ${p.description[0]}`,
         sources: [projectSource(pm.id), NOTE.projects],
