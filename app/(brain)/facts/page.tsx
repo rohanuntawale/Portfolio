@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function FactsPage() {
   return (
-    <PageShell href="/facts" title={profile.shortName} kicker="Timing sheet" intro={`${profile.role} · ${profile.base}`}>
-      <div className="print-sheet max-w-4xl border border-hairline bg-raised p-5 md:p-8">
+    <PageShell href="/facts" title={profile.shortName} intro={`${profile.role} · ${profile.base}`}>
+      <div className="print-sheet panel max-w-4xl p-5 md:p-8">
         <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>
           <a href={profile.github} className="link">GitHub</a>
@@ -91,7 +91,7 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   return (
     <section className="mb-10 last:mb-0">
       <h2 className="mb-4 flex items-center gap-3 border-b border-hairline pb-2">
-        <span aria-hidden="true" className="sector no-print">S{n}</span>
+        <span aria-hidden="true" className="eyebrow no-print text-signal">{String(n).padStart(2, "0")}</span>
         <span className="heading text-2xl">{title}</span>
       </h2>
       {children}

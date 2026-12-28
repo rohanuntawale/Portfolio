@@ -14,7 +14,7 @@ const allSkills = skillGroups.flatMap((g) => g.skills);
 export default function AboutPage() {
   const unlinked = allSkills.filter((s) => s.used.length === 0);
   return (
-    <PageShell href="/about" title="About" kicker="Driver profile">
+    <PageShell href="/about" title="About">
       <div className="grid gap-10 md:grid-cols-[1fr_16rem]">
         <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-paper/85">
           {profile.bio.map((b) => (
@@ -27,9 +27,8 @@ export default function AboutPage() {
             <Link href="/projects#vannikawachh" className="link">VanniKawachh</Link>.
           </p>
         </div>
-        <div className="panel h-fit border-l-4 border-l-signal">
-          <div className="relative h-56 overflow-hidden border-b border-hairline bg-[url('/star-chart.svg')] bg-[length:500px] bg-center">
-            <span aria-hidden="true" className="heading absolute left-3 top-3 text-5xl">44</span>
+        <div className="panel h-fit overflow-hidden">
+          <div className="relative h-64 overflow-hidden bg-[linear-gradient(180deg,#2b2a6b,#ff8a5c)]">
             <Image src="/portrait/rohan.webp" alt={`Portrait of ${profile.shortName}`} width={720} height={858} sizes="256px" className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2" />
           </div>
         <dl className="divide-y divide-hairline text-sm">
@@ -55,7 +54,7 @@ export default function AboutPage() {
           {projects.map((p) => (
             <li key={p.id} className="grid gap-2 border-b border-hairline py-4 md:grid-cols-[12rem_1fr] md:gap-6">
               <Link href={`/projects#${p.id}`} className="font-semibold hover:text-signal">
-                <span className="sector mr-2">{p.index}</span>
+                <span className="mr-2 font-data text-sm text-signal">{p.index}</span>
                 {p.title}
               </Link>
               <p className="text-paper/80">
@@ -71,7 +70,7 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-20">
-        <h2 className="heading mb-6 text-4xl md:text-5xl">Podiums</h2>
+        <h2 className="heading mb-6 text-4xl md:text-5xl">Off the keyboard</h2>
         <ul className="grid gap-4 sm:grid-cols-2">
           {trophies.map((t) => (
             <li key={t.title} className="panel p-5">

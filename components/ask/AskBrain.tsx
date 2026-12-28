@@ -83,11 +83,10 @@ function Menu() {
         role="dialog"
         aria-modal="true"
         aria-label="Search or ask"
-        className="w-full max-w-xl border border-dim bg-raised"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-hairline bg-raised"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div aria-hidden="true" className="kerb" />
-        <div className="flex items-center border-b border-hairline">
+                <div className="flex items-center border-b border-hairline">
           <input
             ref={input}
             value={q}

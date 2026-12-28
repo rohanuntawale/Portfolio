@@ -74,7 +74,7 @@ export default function PathDemo({ inView, reduced }: DemoProps) {
           const wall = walls.has(i);
           const isCar = traffic && i === car;
           const cls =
-            i === START || i === GOAL ? "bg-paper" : isCar ? "bg-warn" : wall ? "bg-dim" : path.has(i) ? "bg-signal" : seen.has(i) ? "bg-[#2a3a58]" : "bg-ink";
+            i === START || i === GOAL ? "bg-paper" : isCar ? "bg-warn" : wall ? "bg-dim" : path.has(i) ? "bg-signal" : seen.has(i) ? "bg-[#33386a]" : "bg-ink";
           return (
             <button
               key={i}

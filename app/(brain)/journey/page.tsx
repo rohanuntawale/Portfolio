@@ -11,10 +11,10 @@ const years = Array.from({ length: TO - FROM + 1 }, (_, i) => FROM + i);
 
 export default function JourneyPage() {
   return (
-    <PageShell href="/journey" title="Journey" kicker="Season calendar" intro="Work and education, drawn to scale.">
+    <PageShell href="/journey" title="Journey" intro="Work and education, drawn to scale.">
       <figure className="panel mb-14 p-4 md:p-6" aria-label="Timeline from 2020 to 2028">
         <figcaption className="mb-5 flex justify-between font-data text-[11px] uppercase tracking-wider text-dim">
-          <span>Calendar</span>
+          <span>Timeline</span>
           <span>{FROM}–{TO}</span>
         </figcaption>
         <div className="relative space-y-3">
@@ -44,11 +44,10 @@ export default function JourneyPage() {
       </figure>
 
       <ol className="border-t border-hairline">
-        {seasons.map((s, i) => (
+        {seasons.map((s) => (
           <li key={s.id} id={s.id} className="grid scroll-mt-28 gap-3 border-b border-hairline py-8 md:grid-cols-[12rem_1fr] md:gap-8">
             <div>
-              <p className="font-data text-[11px] uppercase tracking-wider text-dim">Round</p>
-              <p className={`heading text-5xl ${s.kind === "internship" ? "text-signal" : "text-paper"}`}>{String(seasons.length - i).padStart(2, "0")}</p>
+              <p className={`heading text-4xl ${s.kind === "internship" ? "text-signal" : "text-paper"}`}>{Math.floor(s.start)}</p>
               <p className="mt-2 font-data text-sm text-dim">{s.period}</p>
             </div>
             <div>

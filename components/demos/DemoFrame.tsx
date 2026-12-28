@@ -15,10 +15,10 @@ export default function DemoFrame({
   const [ref, inView] = useInView<HTMLElement>();
   const reduced = useReducedMotion();
   return (
-    <figure ref={ref} className="panel" data-demo={index}>
+    <figure ref={ref} className="panel overflow-hidden" data-demo={index}>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline bg-ink px-4 py-2.5 text-sm">
         <span className="font-semibold">
-          <span className="mr-2 font-data text-xs font-semibold uppercase text-signal">Lap {index}</span>
+          <span className="mr-2 font-data text-xs font-semibold uppercase text-signal">Demo {index}</span>
           {title}
         </span>
         <span className="font-data text-[11px] uppercase tracking-wider text-dim">Illustration</span>

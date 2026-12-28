@@ -11,8 +11,8 @@ export default function ContactPage() {
     { label: "LinkedIn", value: "linkedin.com/in/rohan-untawale", href: profile.linkedin },
   ];
   return (
-    <PageShell href="/contact" title="Contact" kicker="Pit radio" intro={profile.availability}>
-      <a href={`mailto:${profile.email}`} className="heading block break-all text-[clamp(1.8rem,6vw,4.5rem)] normal-case text-signal hover:text-paper">
+    <PageShell href="/contact" title="Contact" intro={profile.availability}>
+      <a href={`mailto:${profile.email}`} className="heading block break-all text-[clamp(1.4rem,5vw,3.8rem)] text-signal hover:text-paper">
         {profile.email}
       </a>
       <div className="mt-6 flex flex-wrap gap-2">
