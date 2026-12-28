@@ -67,7 +67,7 @@ export const graphEdges: [string, string][] = [
   ["secondbrain", "python"],
   ["autopilot", "python"],
   ["autopilot", "aiml"],
-  ["vannikawachh", "cv"],
+  ["vannikawachh", "fullstack"],
   ["vannikawachh", "aiml"],
   ["vannikawachh", "python"],
   ["gesture", "cv"],

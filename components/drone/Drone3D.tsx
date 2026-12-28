@@ -1,457 +1,471 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { buildDroneModel } from "@/components/drone/drone-model";
+import {
+  droneParts,
+  droneRole,
+  droneStack,
+  droneSummary,
+  missionStages,
+  type DronePartId,
+} from "@/data/vannikawachh";
+import { MISSION_LENGTH, sampleMission, stageStart } from "@/lib/drone-mission";
+import { useReducedMotion } from "@/lib/hooks";
+
+const START_TIME = stageStart(2) + 3;
+const SPREAD = 0.18;
+const GROUND = -0.2;
+const LIFT = 0.12;
+
+interface Telemetry {
+  stageIndex: number;
+  altitude: number;
+  speed: number;
+  battery: number;
+}
+
+function readTelemetry(t: number): Telemetry {
+  const s = sampleMission(t);
+  return {
+    stageIndex: s.stageIndex,
+    altitude: Math.round(s.altitudeM * 10) / 10,
+    speed: Math.round(s.speedMs * 10) / 10,
+    battery: s.batteryPct,
+  };
+}
+
+function scenePos(t: number, out: THREE.Vector3) {
+  const s = sampleMission(t);
+  return out.set(s.x * SPREAD, GROUND + 0.095 + s.y * LIFT, s.z * SPREAD);
+}
 
 export default function Drone3D({ className = "" }: { className?: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [hudState, setHudState] = useState({
-    altitude: "14.8m",
-    battery: "94%",
-    mode: "GUIDED_SITL",
-    status: "ARMED",
-  });
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const markerRefs = useRef<Partial<Record<DronePartId, HTMLButtonElement | null>>>({});
+  const timeRef = useRef(START_TIME);
+  const activeRef = useRef<DronePartId>(missionStages[2].part);
+  const redrawRef = useRef<() => void>(() => {});
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const reduced = useReducedMotion();
+  const [telemetry, setTelemetry] = useState(() => readTelemetry(START_TIME));
+  const [picked, setPicked] = useState<DronePartId | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [webgl, setWebgl] = useState(true);
+
+  const stage = missionStages[telemetry.stageIndex];
+  const activeId = picked ?? stage.part;
+  const activeIndex = droneParts.findIndex((p) => p.id === activeId);
+  const active = droneParts[activeIndex];
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    activeRef.current = activeId;
+    redrawRef.current();
+  }, [activeId]);
 
-    // Scene, Camera, Renderer
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      1000
-    );
-    camera.position.set(0, 3.5, 9);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.appendChild(renderer.domElement);
-
-    // Lighting - Enhanced for depth and realism
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
-    scene.add(ambientLight);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
-    keyLight.position.set(8, 12, 6);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 30;
-    keyLight.shadow.camera.left = -8;
-    keyLight.shadow.camera.right = 8;
-    keyLight.shadow.camera.top = 8;
-    keyLight.shadow.camera.bottom = -8;
-    keyLight.shadow.bias = -0.0005;
-    scene.add(keyLight);
-
-    const cyanSpot = new THREE.SpotLight(0x5fd4f4, 8, 25, Math.PI / 3, 0.3, 1);
-    cyanSpot.position.set(5, 10, 5);
-    scene.add(cyanSpot);
-
-    const violetRim = new THREE.DirectionalLight(0xa78bfa, 2.5);
-    violetRim.position.set(-6, 5, -6);
-    scene.add(violetRim);
-
-    const bottomFill = new THREE.DirectionalLight(0x93c5fd, 1.2);
-    bottomFill.position.set(0, -8, 2);
-    scene.add(bottomFill);
-
-    // Ground plane for shadows
-    const groundGeo = new THREE.PlaneGeometry(50, 50);
-    const groundMat = new THREE.ShadowMaterial({ opacity: 0.15 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -3;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    // Drone Root Group
-    const droneGroup = new THREE.Group();
-    scene.add(droneGroup);
-
-    // Materials - Realistic tactical carbon/metallic finish
-    const carbonMat = new THREE.MeshStandardMaterial({
-      color: 0x1e232e, // Darker, richer carbon color
-      roughness: 0.1,
-      metalness: 0.9,
-      emissive: new THREE.Color(0x080a12), // Subtle dark emissive
-      emissiveIntensity: 0.1,
-    });
-
-    const armMat = new THREE.MeshStandardMaterial({
-      color: 0x2c3543, // Subtly lighter than fuselage
-      roughness: 0.2,
-      metalness: 0.85,
-      emissive: new THREE.Color(0x060810),
-      emissiveIntensity: 0.1,
-    });
-
-    const motorMat = new THREE.MeshStandardMaterial({
-      color: 0xf5b85f, // Retain amber/gold for motor detail
-      roughness: 0.1,
-      metalness: 0.95,
-    });
-
-    const rotorMat = new THREE.MeshBasicMaterial({
-      color: 0x5fd4f4,
-      transparent: true,
-      opacity: 0.25,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const glowCyanMat = new THREE.MeshBasicMaterial({ color: 0x5fd4f4 });
-    const glowGreenMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7, transparent: true });
-    const glowRedMat = new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true });
-    const engineGlowMat = (color: number) =>
-      new THREE.MeshBasicMaterial({
-        color,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-
-    // Central Fuselage
-    const bodyGeo = new THREE.BoxGeometry(1.3, 0.32, 1.6);
-    const bodyMesh = new THREE.Mesh(bodyGeo, carbonMat);
-    bodyMesh.castShadow = true;
-    bodyMesh.receiveShadow = true;
-    droneGroup.add(bodyMesh);
-
-    // Pixhawk unit plate
-    const pixhawkGeo = new THREE.BoxGeometry(0.65, 0.11, 0.9);
-    const pixhawkMesh = new THREE.Mesh(pixhawkGeo, armMat);
-    pixhawkMesh.position.y = 0.16;
-    pixhawkMesh.castShadow = true;
-    droneGroup.add(pixhawkMesh);
-
-    // GPS mast & puck
-    const mastGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.6, 8);
-    const mastMesh = new THREE.Mesh(mastGeo, armMat);
-    mastMesh.position.set(-0.35, 0.45, -0.35);
-    mastMesh.castShadow = true;
-    droneGroup.add(mastMesh);
-
-    const puckGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.08, 16);
-    const puckMesh = new THREE.Mesh(puckGeo, carbonMat);
-    puckMesh.position.set(-0.35, 0.85, -0.35);
-    puckMesh.castShadow = true;
-    droneGroup.add(puckMesh);
-
-    // First-aid payload box (underslung)
-    const payloadGeo = new THREE.BoxGeometry(0.7, 0.4, 0.75);
-    const payloadMesh = new THREE.Mesh(payloadGeo, carbonMat);
-    payloadMesh.position.y = -0.35;
-    payloadMesh.castShadow = true;
-    payloadMesh.receiveShadow = true;
-    droneGroup.add(payloadMesh);
-
-    // Pulsing cross on the payload box
-    const crossGeo = new THREE.BoxGeometry(0.3, 0.08, 0.08);
-    const crossMesh1 = new THREE.Mesh(crossGeo, glowGreenMat);
-    crossMesh1.position.set(0, -0.35, 0.4);
-    droneGroup.add(crossMesh1);
-
-    const crossMesh2 = new THREE.Mesh(crossGeo, glowGreenMat);
-    crossMesh2.rotation.z = Math.PI / 2;
-    crossMesh2.position.set(0, -0.35, 0.4);
-    droneGroup.add(crossMesh2);
-
-    const rotors: THREE.Mesh[] = [];
-    const motors: THREE.Mesh[] = [];
-    const engineGlows: THREE.Mesh[] = [];
-    const navLeds: THREE.Mesh[] = [];
-
-    const armPositions = [
-      { x: 1.4, z: 1.4, led: glowGreenMat, color: 0x6ee7b7 },   // Front Right (Green)
-      { x: -1.4, z: 1.4, led: glowRedMat, color: 0xf87171 },    // Front Left (Red)
-      { x: 1.4, z: -1.4, led: glowGreenMat, color: 0x6ee7b7 },  // Rear Right (Green)
-      { x: -1.4, z: -1.4, led: glowRedMat, color: 0xf87171 },   // Rear Left (Red)
-    ];
-
-    armPositions.forEach((pos, idx) => {
-      // Carbon arm tube
-      const armGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.8, 8);
-      const arm = new THREE.Mesh(armGeo, armMat);
-      arm.position.set(pos.x * 0.5, 0, pos.z * 0.5);
-      arm.rotation.z = Math.PI / 2;
-      arm.rotation.y = idx % 2 === 0 ? -Math.PI / 4 : Math.PI / 4;
-      arm.castShadow = true;
-      droneGroup.add(arm);
-
-      // Motor pod
-      const motorGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.35, 16);
-      const motor = new THREE.Mesh(motorGeo, motorMat);
-      motor.position.set(pos.x, 0.15, pos.z);
-      motor.castShadow = true;
-      droneGroup.add(motor);
-      motors.push(motor);
-
-      // Engine glow ring
-      const glowGeo = new THREE.RingGeometry(0.22, 0.35, 32);
-      const glow = new THREE.Mesh(glowGeo, engineGlowMat(pos.color));
-      glow.rotation.x = -Math.PI / 2;
-      glow.position.set(pos.x, 0.38, pos.z);
-      droneGroup.add(glow);
-      engineGlows.push(glow);
-
-      // Blinking Navigation LED
-      const ledGeo = new THREE.SphereGeometry(0.08, 8, 8);
-      const led = new THREE.Mesh(ledGeo, pos.led);
-      led.position.set(pos.x, -0.15, pos.z);
-      droneGroup.add(led);
-      navLeds.push(led);
-
-      // Spinning Propeller disc (translucent blur)
-      const propGeo = new THREE.CylinderGeometry(1.05, 1.05, 0.02, 32);
-      const prop = new THREE.Mesh(propGeo, rotorMat);
-      prop.position.set(pos.x, 0.34, pos.z);
-      droneGroup.add(prop);
-      rotors.push(prop);
-
-      // Propeller blade tips (for motion blur effect)
-      const tipGeo = new THREE.RingGeometry(1.0, 1.08, 16);
-      const tipMat = new THREE.MeshBasicMaterial({
-        color: 0x5fd4f4,
-        transparent: true,
-        opacity: 0.15,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-      const tip = new THREE.Mesh(tipGeo, tipMat);
-      tip.rotation.x = -Math.PI / 2;
-      tip.position.set(pos.x, 0.34, pos.z);
-      droneGroup.add(tip);
-    });
-
-    // Camera gimbal (front)
-    const cameraGeo = new THREE.SphereGeometry(0.2, 16, 16);
-    const cameraMesh = new THREE.Mesh(cameraGeo, carbonMat);
-    cameraMesh.position.set(0, -0.15, 0.95);
-    cameraMesh.castShadow = true;
-    droneGroup.add(cameraMesh);
-
-    const lensGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.1, 16);
-    const lensMesh = new THREE.Mesh(lensGeo, glowCyanMat);
-    lensMesh.rotation.x = Math.PI / 2;
-    lensMesh.position.set(0, -0.15, 1.1);
-    droneGroup.add(lensMesh);
-
-    // Landing gear struts
-    const strutGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.6, 8);
-    const strutPositions = [
-      { x: 1.0, z: 1.0 },
-      { x: -1.0, z: 1.0 },
-      { x: 1.0, z: -1.0 },
-      { x: -1.0, z: -1.0 },
-    ];
-    strutPositions.forEach((p) => {
-      const strut = new THREE.Mesh(strutGeo, armMat);
-      strut.position.set(p.x, -0.6, p.z);
-      strut.castShadow = true;
-      droneGroup.add(strut);
-
-      const footGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.05, 16);
-      const foot = new THREE.Mesh(footGeo, armMat);
-      foot.position.set(p.x, -0.9, p.z);
-      foot.castShadow = true;
-      droneGroup.add(foot);
-    });
-
-    // Initial scale and position
-    droneGroup.scale.set(0.85, 0.85, 0.85);
-
-    // Mouse Tracking for Interactive Banking & Pitch
-    let mouseX = 0;
-    let mouseY = 0;
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      mouseX = Math.max(-1, Math.min(1, nx));
-      mouseY = Math.max(-1, Math.min(1, ny));
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-
-    // Agile Throttle Bump on Click
-    let throttleBump = 0;
-    const handleClick = () => {
-      throttleBump = 1.0;
-    };
-    container.addEventListener("click", handleClick);
-
-    // Animation Loop
-    let animId: number;
-    let clock = new THREE.Clock();
-    let lastTime = 0;
-
-    const animate = () => {
-      animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      const dt = t - lastTime;
-      lastTime = t;
-
-      // Spin propellers rapidly with throttle response
-      rotors.forEach((r, i) => {
-        const direction = i % 2 === 0 ? 1 : -1;
-        const baseSpeed = 0.65;
-        const throttleMult = 1 + throttleBump * 1.2;
-        r.rotation.y += direction * baseSpeed * throttleMult * dt * 60;
-      });
-
-      // Engine glow pulse with throttle
-      engineGlows.forEach((g, i) => {
-        const pulse = Math.sin(t * 40 + i) * 0.3 + 0.5;
-        const throttleGlow = throttleBump * 0.8;
-        (g.material as THREE.MeshBasicMaterial).opacity = Math.max(0, pulse * 0.4 + throttleGlow);
-      });
-
-      // Motor body glow
-      motors.forEach((m, i) => {
-        const pulse = Math.sin(t * 40 + i) * 0.15 + 0.85;
-        (m.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.3 * pulse * (1 + throttleBump * 0.5);
-      });
-
-      // Nav LED blink
-      navLeds.forEach((led, i) => {
-        const blink = Math.sin(t * 3 + i * Math.PI / 2) > 0.5 ? 1 : 0.15;
-        (led.material as THREE.MeshBasicMaterial).opacity = blink;
-      });
-
-      // Cross indicator pulse
-      crossMesh1.scale.setScalar(0.9 + Math.sin(t * 2) * 0.1);
-      crossMesh2.scale.setScalar(0.9 + Math.sin(t * 2) * 0.1);
-
-      // Hover physics (organic sine wave + subtle dampening)
-      const hoverY = Math.sin(t * 1.8) * 0.22 + throttleBump * 0.4;
-      const hoverRoll = Math.sin(t * 1.2) * 0.05;
-
-      // Cursor tracking bank & yaw
-      const targetRotX = -mouseY * 0.45;
-      const targetRotY = mouseX * 0.75;
-      const targetRotZ = -mouseX * 0.35 + hoverRoll;
-
-      droneGroup.position.y += (hoverY - droneGroup.position.y) * 0.08;
-      droneGroup.position.x += (mouseX * 0.3 - droneGroup.position.x) * 0.06;
-      droneGroup.position.z += (-mouseY * 0.2 - droneGroup.position.z) * 0.06;
-
-      droneGroup.rotation.x += (targetRotX - droneGroup.rotation.x) * 0.07;
-      droneGroup.rotation.y += (targetRotY - droneGroup.rotation.y) * 0.07;
-      droneGroup.rotation.z += (targetRotZ - droneGroup.rotation.z) * 0.07;
-
-      // Camera follow with smooth damping
-      camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.03;
-      camera.position.z += (9 - camera.position.z) * 0.02;
-      camera.lookAt(droneGroup.position.x, droneGroup.position.y, droneGroup.position.z);
-
-      // Spotlight follows drone
-      cyanSpot.target.position.set(droneGroup.position.x, droneGroup.position.y, droneGroup.position.z);
-
-      // Throttle bump decay
-      if (throttleBump > 0) throttleBump = Math.max(0, throttleBump - 0.025);
-
-      // Update HUD state
-      if (Math.floor(t) !== Math.floor(t - dt)) {
-        const alt = (14.8 + Math.sin(t * 0.5) * 0.3 + throttleBump * 0.5).toFixed(1);
-        const bat = Math.max(85, 94 - Math.floor(t / 30)).toString() + "%";
-        setHudState({ altitude: `${alt}m`, battery: bat, mode: "GUIDED_SITL", status: "ARMED" });
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExpanded(false);
+        toggleRef.current?.focus();
       }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded]);
 
+  useEffect(() => {
+    const host = viewportRef.current;
+    if (!host) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch {
+      setWebgl(false);
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.domElement.className = "pointer-events-none absolute inset-0 h-full w-full";
+    renderer.domElement.setAttribute("aria-hidden", "true");
+    host.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    const env = pmrem.fromScene(room, 0.04);
+    scene.environment = env.texture;
+    scene.environmentIntensity = 0.8;
+
+    const key = new THREE.DirectionalLight(0xfff1e0, 2.4);
+    key.position.set(1, 2, 1.5);
+    const rim = new THREE.DirectionalLight(0x5fd4f4, 1.8);
+    rim.position.set(-1.5, 0.8, -1.5);
+    const fill = new THREE.HemisphereLight(0xcfe3ff, 0x1a1f2e, 0.8);
+    scene.add(key, rim, fill);
+
+    const model = buildDroneModel();
+    const craft = new THREE.Group();
+    craft.rotation.order = "YXZ";
+    craft.add(model.group);
+    scene.add(craft);
+
+    // Mission route drawn on the ground, with home and incident markers.
+    const extras: THREE.Mesh[] = [];
+    const flat = (geo: THREE.BufferGeometry, color: number, opacity: number) => {
+      const m = new THREE.Mesh(
+        geo,
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = GROUND;
+      scene.add(m);
+      extras.push(m);
+      return m;
+    };
+    const routePts: THREE.Vector3[] = [];
+    for (let t = stageStart(2); t <= stageStart(5); t += 0.25) {
+      const p = scenePos(t, new THREE.Vector3());
+      p.y = GROUND;
+      routePts.push(p);
+    }
+    const routeGeo = new THREE.BufferGeometry().setFromPoints(routePts);
+    const routeMat = new THREE.LineDashedMaterial({ color: 0x5fd4f4, dashSize: 0.012, gapSize: 0.01, transparent: true, opacity: 0.35 });
+    const route = new THREE.Line(routeGeo, routeMat);
+    route.computeLineDistances();
+    scene.add(route);
+
+    const home = scenePos(0, new THREE.Vector3());
+    const target = scenePos(stageStart(3), new THREE.Vector3());
+    flat(new THREE.RingGeometry(0.05, 0.056, 48), 0x6ee7b7, 0.5).position.set(home.x, GROUND, home.z);
+    const beacon = flat(new THREE.RingGeometry(0.04, 0.047, 48), 0xf5b85f, 0.6);
+    beacon.position.set(target.x, GROUND, target.z);
+    flat(new THREE.CircleGeometry(0.012, 24), 0xf5b85f, 0.7).position.set(target.x, GROUND, target.z);
+
+    const shadowCanvas = document.createElement("canvas");
+    shadowCanvas.width = shadowCanvas.height = 64;
+    const g = shadowCanvas.getContext("2d")!;
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(0,0,0,0.6)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), shadowMat);
+    shadow.rotation.x = -Math.PI / 2;
+    scene.add(shadow);
+
+    // Bounding box of the whole flight, used to frame the camera.
+    const bounds = new THREE.Box3();
+    const tmp = new THREE.Vector3();
+    const corners: THREE.Vector3[] = [];
+    for (let t = 0; t < MISSION_LENGTH; t += 0.5) {
+      scenePos(t, tmp);
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2;
+        corners.push(new THREE.Vector3(tmp.x + Math.cos(ang) * 0.35, tmp.y + 0.05, tmp.z + Math.sin(ang) * 0.35));
+      }
+      corners.push(new THREE.Vector3(tmp.x, tmp.y + 0.14, tmp.z), new THREE.Vector3(tmp.x, tmp.y - 0.1, tmp.z));
+    }
+    bounds.setFromPoints(corners);
+    const center = bounds.getCenter(new THREE.Vector3());
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
+    const viewDir = new THREE.Vector3(0, 0.42, 1).normalize();
+    let w = 1;
+    let h = 1;
+    const projected = new THREE.Vector3();
+
+    const render = (dt: number) => {
+      const t = timeRef.current;
+      const s = sampleMission(t);
+      const air = still ? 0 : Math.min(1, s.y * 3);
+      scenePos(t, craft.position);
+      craft.position.y += Math.sin(t * 2.1) * 0.006 * air;
+      const sway = Math.sin(t * 1.3) * 0.025 * air;
+      craft.rotation.set(s.pitch + sway, s.yaw, s.roll + sway * 0.6);
+      shadow.position.set(craft.position.x, GROUND + 0.001, craft.position.z);
+      shadowMat.opacity = 0.9 - s.y * 0.5;
+      const pulse = still ? 0.5 : (t * 0.8) % 1;
+      beacon.scale.setScalar(1 + pulse * 0.8);
+      (beacon.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - pulse);
+
+      model.spin(dt, s.throttle);
+      model.setRecording(s.stage.id === "HOVERING", still ? 0.2 : t);
+      model.highlight(activeRef.current);
       renderer.render(scene, camera);
+
+      for (const part of droneParts) {
+        const el = markerRefs.current[part.id];
+        if (!el) continue;
+        model.anchors[part.id].getWorldPosition(projected).project(camera);
+        const x = (projected.x * 0.5 + 0.5) * w;
+        const y = (-projected.y * 0.5 + 0.5) * h;
+        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+        el.style.visibility = "visible";
+        el.dataset.side = x > w * 0.55 ? "left" : "right";
+        el.dataset.below = y < 40 ? "true" : "false";
+      }
     };
 
-    animate();
-
-    // Resize handler
-    const handleResize = () => {
-      if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+    const resize = () => {
+      w = Math.max(1, host.clientWidth);
+      h = Math.max(1, host.clientHeight);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      // Pull the camera back until the flight bounds fit the viewport.
+      let dist = 0.8;
+      for (let i = 0; i < 40; i++) {
+        camera.position.copy(center).addScaledVector(viewDir, dist);
+        camera.lookAt(center);
+        camera.updateMatrixWorld();
+        let worst = 0;
+        for (const c of corners) {
+          projected.copy(c).project(camera);
+          worst = Math.max(worst, Math.abs(projected.x), Math.abs(projected.y));
+        }
+        if (worst <= 0.95) break;
+        dist *= 1 + (worst - 0.95) * 0.6 + 0.005;
+      }
+      render(0);
     };
-    window.addEventListener("resize", handleResize);
+
+    redrawRef.current = () => render(0);
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+    resize();
+
+    let raf = 0;
+    let last = performance.now();
+    let lastUi = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      last = now;
+      timeRef.current += dt;
+      render(dt);
+      if (now - lastUi > 200) {
+        lastUi = now;
+        setTelemetry(readTelemetry(timeRef.current));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    if (!still) raf = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("resize", handleResize);
-      container.removeEventListener("click", handleClick);
-      renderer.dispose();
-      if (renderer.domElement.parentNode) {
-        renderer.domElement.parentNode.removeChild(renderer.domElement);
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      redrawRef.current = () => {};
+      model.dispose();
+      for (const m of extras) {
+        m.geometry.dispose();
+        (m.material as THREE.Material).dispose();
       }
+      routeGeo.dispose();
+      routeMat.dispose();
+      shadow.geometry.dispose();
+      shadowMat.dispose();
+      shadowTex.dispose();
+      env.dispose();
+      room.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
     };
-  }, []);
+  }, [reduced]);
+
+  const goToStage = (i: number) => {
+    timeRef.current = stageStart(i) + missionStages[i].duration * 0.4;
+    setTelemetry(readTelemetry(timeRef.current));
+    setPicked(null);
+    redrawRef.current();
+  };
+
+  const togglePart = (id: DronePartId) => setPicked((cur) => (cur === id ? null : id));
+  const full = (shown: string) => (expanded ? shown : `hidden lg:${shown}`);
 
   return (
-    <div className={`relative w-full pointer-events-auto flex items-center justify-center ${className || "h-[260px] md:h-[300px]"}`}>
-      {/* 3D WebGL Canvas Container */}
+    <aside
+      aria-label="VanniKawachh drone"
+      data-testid="drone-panel"
+      className={`flex overflow-hidden rounded-2xl border border-hairline/80 backdrop-blur-md ${
+        expanded
+          ? "fixed inset-2 z-40 flex-col bg-ink/95 lg:inset-8 lg:flex-row"
+          : `relative flex-row bg-ink/60 lg:flex-col ${className}`
+      }`}
+    >
       <div
-        ref={containerRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
-        title="Interactive 3D Pixhawk Drone (F450) — Move mouse to bank & click for throttle burst"
-      />
-
-      {/* Futuristic Tactical HUD Overlay — top-left of drone box */}
-      <div className="absolute top-3 left-3 z-20 pointer-events-none font-data text-[9px] bg-ink/80 backdrop-blur-xl border border-node-cyan/30 p-3 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="w-2 h-2 rounded-full bg-node-cyan animate-ping" />
-          <span className="text-paper font-semibold tracking-wider text-[10px] uppercase">
-            VANNIKAWACHH // F450
-          </span>
-        </div>
-        <div className="space-y-1 text-dim">
-          <div className="flex justify-between gap-4">
-            <span>ALT</span>
-            <strong className="text-node-cyan font-mono">{hudState.altitude}</strong>
-          </div>
-          <div className="flex justify-between gap-4">
-            <span>BAT</span>
-            <strong className="text-node-mint font-mono">{hudState.battery}</strong>
-          </div>
-          <div className="flex justify-between gap-4">
-            <span>SPD</span>
-            <strong className="text-node-amber font-mono">0.0 m/s</strong>
-          </div>
-          <div className="flex justify-between gap-4">
-            <span>MODE</span>
-            <strong className="text-node-violet font-mono">{hudState.mode}</strong>
-          </div>
-        </div>
-        <div className="mt-2 pt-2 border-t border-node-cyan/20">
-          <div className="flex items-center gap-2 text-[8px] text-node-cyan/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-node-green animate-pulse" />
-            <span>TELEMETRY LINK OK</span>
-          </div>
-        </div>
-        <span className="block mt-2 text-[7px] text-node-cyan/60 tracking-widest border-t border-hairline/30 pt-1">
-          DRAG TO BANK · CLICK THROTTLE
-        </span>
+        ref={viewportRef}
+        data-testid="drone-viewport"
+        className={`relative overflow-hidden bg-[radial-gradient(50%_50%_at_50%_50%,rgba(95,212,244,0.14),transparent)] ${
+          expanded
+            ? "h-[40%] w-full shrink-0 lg:h-full lg:min-w-0 lg:flex-1"
+            : "w-[48%] shrink-0 lg:min-h-[150px] lg:w-full lg:flex-1 lg:shrink"
+        }`}
+      >
+        {webgl ? (
+          droneParts.map((p, i) => {
+            const on = p.id === activeId;
+            return (
+              <button
+                key={p.id}
+                ref={(el) => {
+                  markerRefs.current[p.id] = el;
+                }}
+                type="button"
+                onClick={() => togglePart(p.id)}
+                aria-label={`${p.name}: ${p.role}`}
+                aria-pressed={picked === p.id}
+                title={p.name}
+                style={{ visibility: "hidden" }}
+                className={`group absolute left-0 top-0 items-center justify-center rounded-full font-data leading-none ${
+                  on
+                    ? "z-10 flex h-[18px] w-[18px] bg-node-cyan text-[10px] text-ink shadow-[0_0_12px_rgba(95,212,244,0.8)]"
+                    : expanded
+                        ? "flex h-4 w-4 border border-paper/60 bg-ink/85 text-[9px] text-paper/90 hover:border-node-cyan hover:text-node-cyan"
+                        : "hidden h-2 w-2 border border-ink/80 bg-paper/70 text-[0px] before:absolute before:-inset-1.5 hover:bg-node-cyan lg:flex"
+                }`}
+              >
+                {i + 1}
+                {on && (
+                  <span
+                    aria-hidden="true"
+                    className={`${expanded ? "block" : "hidden lg:block"} pointer-events-none absolute bottom-full left-1/2 mb-1.5 whitespace-nowrap rounded border border-node-cyan/30 bg-ink/85 px-1.5 py-1 text-[10px] text-node-cyan group-data-[side=left]:left-auto group-data-[side=left]:right-1/2 group-data-[below=true]:bottom-auto group-data-[below=true]:top-full group-data-[below=true]:mt-1.5`}
+                  >
+                    {p.name}
+                  </span>
+                )}
+              </button>
+            );
+          })
+        ) : (
+          <p className="flex h-full items-center justify-center p-4 text-center font-data text-[11px] text-dim">
+            3D view unavailable on this device
+          </p>
+        )}
       </div>
 
-      {/* Mini compass - bottom right */}
-      <div className="absolute bottom-3 right-3 z-20 pointer-events-none">
-        <div className="w-16 h-16 rounded-full bg-ink/60 backdrop-blur-xl border border-node-cyan/20 flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0" style={{
-            background: "conic-gradient(from 0deg, transparent 0%, rgba(95,212,244,0.1) 25%, transparent 50%)",
-            animation: "rotate 20s linear infinite"
-          }} />
-          <svg className="relative w-10 h-10 text-node-cyan/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
-            <path d="M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-          </svg>
-          <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[7px] text-node-cyan/50 font-data tracking-widest">N</span>
+      <div
+        className={`flex min-w-0 flex-col gap-1 p-2.5 lg:gap-1.5 lg:px-4 lg:py-3 ${
+          expanded
+            ? "min-h-0 flex-1 gap-3 overflow-y-auto p-4 lg:w-[400px] lg:flex-none lg:[&>*:first-child]:mt-auto lg:[&>*:last-child]:mb-auto"
+            : "flex-1 justify-center lg:min-h-0 lg:flex-initial lg:justify-start lg:overflow-y-auto"
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="truncate font-display text-[15px] italic leading-tight text-paper lg:text-xl">VanniKawachh</h2>
+            <p className={`mt-1 font-body text-[13px] leading-snug text-dim ${expanded ? "block" : "hidden lg:[@media(min-height:860px)]:block"}`}>{droneSummary}</p>
+          </div>
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className={`shrink-0 rounded border border-hairline bg-ink/70 px-2 py-1 font-data text-[10px] text-dim hover:border-node-cyan/60 hover:text-node-cyan ${expanded ? "" : "absolute left-1.5 top-1.5 z-20 lg:static"}`}
+          >
+            {expanded ? "close" : "inspect"}
+          </button>
+        </div>
+
+        <div className="min-h-[3.2rem] lg:min-h-[3.4rem]" data-testid="drone-part">
+          <p className="font-data text-[10px] text-node-cyan lg:text-[11px]">
+            {activeIndex + 1}. {active.name}
+          </p>
+          <p className={`mt-0.5 font-body text-[11.5px] leading-snug text-paper/80 lg:text-[13px] ${expanded ? "" : "line-clamp-3 lg:line-clamp-none"}`}>
+            {active.role}
+          </p>
+        </div>
+
+        {expanded && (
+          <ul className="flex flex-wrap gap-1.5" aria-label="Drone parts">
+            {droneParts.map((p, i) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => togglePart(p.id)}
+                  aria-pressed={picked === p.id}
+                  className={`rounded border px-2 py-1 font-data text-[10px] ${
+                    p.id === activeId ? "border-node-cyan bg-node-cyan/10 text-node-cyan" : "border-hairline text-dim"
+                  }`}
+                >
+                  {i + 1}. {p.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div>
+          <ol className="flex gap-1" aria-label="Mission stages">
+            {missionStages.map((s, i) => {
+              const on = i === telemetry.stageIndex;
+              return (
+                <li key={s.id} className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => goToStage(i)}
+                    aria-current={on ? "step" : undefined}
+                    aria-label={`Mission stage: ${s.label}`}
+                    title={s.label}
+                    className="block w-full py-1 text-left"
+                  >
+                    <span className={`block h-1 rounded-full ${on ? "bg-node-cyan" : i < telemetry.stageIndex ? "bg-node-cyan/35" : "bg-hairline"}`} />
+                    <span className={`mt-1 truncate font-data text-[9px] ${full("block")} ${on ? "text-node-cyan" : "text-dim"}`}>
+                      {s.label}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {!expanded && <p className="font-data text-[10px] text-node-cyan lg:hidden">{stage.label}</p>}
+          <p className={`min-h-[2.7em] font-body text-[12px] leading-snug text-dim ${expanded ? "block" : "hidden lg:block"}`}>
+            <span className="font-data text-[10px] text-paper/80">{stage.id}</span> · {stage.detail}
+          </p>
+        </div>
+
+        <dl className="grid grid-cols-3 gap-1 border-y border-hairline/70 py-1 font-data">
+          {[
+            ["ALT", `${telemetry.altitude.toFixed(1)}m`],
+            ["SPEED", `${telemetry.speed.toFixed(1)}m/s`],
+            ["BATTERY", `${telemetry.battery}%`],
+          ].map(([k, v]) => (
+            <div key={k} className="min-w-0">
+              <dt className="text-[8px] tracking-[0.12em] text-dim">{k}</dt>
+              <dd className="text-[10.5px] tabular-nums text-paper lg:text-[12px]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className={full("block")}>
+          <ul className="flex flex-wrap gap-1" aria-label="Stack">
+            {droneStack.map((s) => (
+              <li key={s} className="border border-hairline px-1.5 py-0.5 font-data text-[9px] text-dim">
+                {s}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
+            <p className="font-body text-[12px] italic text-dim">{droneRole}</p>
+            <Link href="/projects#vannikawachh" className="font-data text-[10px] text-node-cyan hover:underline">
+              project →
+            </Link>
+          </div>
+          <p className={`mt-1 font-data text-[8px] tracking-[0.12em] text-dim/70 ${expanded ? "" : "lg:[@media(max-height:859px)]:hidden"}`}>
+            MISSION REPLAY · VALIDATED IN ARDUCOPTER SITL
+          </p>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

@@ -53,3 +53,48 @@ test("project anchors point at existing projects", () => {
     if (href.startsWith("/projects#")) assert.ok(ids.has(href.split("#")[1]), href);
   }
 });
+
+const { droneParts, missionStages, droneStack } = load("data/vannikawachh");
+const { MISSION_LENGTH, sampleMission, stageStart } = load("lib/drone-mission");
+const { graphEdges } = load("data/graph");
+
+test("VanniKawachh content follows the drone repository", () => {
+  const card = projects.find((p) => p.id === "vannikawachh");
+  const text = JSON.stringify([card, droneParts, missionStages, droneStack, ask("vannikawachh").text]);
+  for (const stale of ["PX4", "ROS 2", "ArUco", "6C", "OpenCV", "carbon", "first-aid", "DELIVERING"]) {
+    assert.ok(!text.toLowerCase().includes(stale.toLowerCase()), stale);
+  }
+  for (const fact of ["Pixhawk 2.4.8", "ArduPilot", "F450", "Raspberry Pi 4B", "Pi Camera Module 3"]) {
+    assert.ok(text.includes(fact), fact);
+  }
+  assert.match(ask("Tell me about VanniKawachh").text, /integrating the hardware with the software/);
+  assert.equal(ask("What did you build with ArduPilot?").sources[0].href, "/projects#vannikawachh");
+  assert.notEqual(ask("I want to explore your skills").sources[0].href, "/projects#vannikawachh");
+  assert.ok(!graphEdges.some(([a, b]) => a === "vannikawachh" && b === "cv"));
+  for (const s of droneStack) assert.ok(card.stack.includes(s), s);
+});
+
+test("every mission stage explains a labelled drone part", () => {
+  const partIds = new Set(droneParts.map((p) => p.id));
+  assert.equal(partIds.size, droneParts.length);
+  for (const s of missionStages) assert.ok(partIds.has(s.part), s.id);
+  missionStages.forEach((s, i) => assert.equal(sampleMission(stageStart(i) + 0.01).stage.id, s.id));
+});
+
+test("the mission loops smoothly within its flight area", () => {
+  let prev = sampleMission(0);
+  for (let t = 0.02; t <= MISSION_LENGTH + 0.02; t += 0.02) {
+    const s = sampleMission(t);
+    assert.ok(Math.hypot(s.x - prev.x, s.y - prev.y, s.z - prev.z) < 0.05, `jump at ${t}`);
+    const turn = Math.atan2(Math.sin(s.yaw - prev.yaw), Math.cos(s.yaw - prev.yaw));
+    assert.ok(Math.abs(turn) < 0.1, `snap at ${t}`);
+    assert.ok(Math.abs(s.x) <= 1 && Math.abs(s.z) <= 1 && s.y >= 0 && s.y <= 1.2);
+    assert.ok(s.altitudeM <= 15 && s.speedMs <= 8 && s.batteryPct > 20);
+    prev = s;
+  }
+});
+
+test("the drone flight does not listen to cursor movement", () => {
+  const src = readFileSync(path.join(root, "components/drone/Drone3D.tsx"), "utf8");
+  assert.doesNotMatch(src, /onMouseMove|onPointerMove|mousemove|pointermove|OrbitControls/);
+});

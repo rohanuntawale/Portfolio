@@ -54,7 +54,7 @@ export default function AboutPage() {
           <WikiLink href="/projects#autopilot">autopilot sim</WikiLink>, a
           camera that becomes a game controller in{" "}
           <WikiLink href="/projects#gesture">gesture control</WikiLink>, a
-          drone that flies and lands itself in{" "}
+          drone dispatched by a call for help in{" "}
           <WikiLink href="/projects#vannikawachh">vannikawachh</WikiLink>.
         </p>
         <p>

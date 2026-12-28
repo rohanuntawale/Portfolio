@@ -39,10 +39,10 @@ const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 
 // map a topic/tech in the question to the project it belongs to
 const PROJECT_MATCH: { id: string; kw: string[] }[] = [
-  // First, so "autonomous drone" or "drone computer vision" is not claimed by another project.
+  // First, so "autonomous drone" or "drone camera" is not claimed by another project.
   {
     id: "vannikawachh",
-    kw: ["vannikawachh", "vanni", "drone", "quadrotor", "quadcopter", "uav", "pixhawk", "px4", "ros 2", "ros2", "mavlink", "aruco", "robotics"],
+    kw: ["vannikawachh", "vanni", "drone", "quadrotor", "quadcopter", "uav", "pixhawk", "ardupilot", "arducopter", "mavlink", "dronekit", "esp32", "distress", "women's safety", "women safety", "robotics"],
   },
   {
     id: "gesture",
@@ -118,7 +118,7 @@ export function ask(raw: string): Answer {
       const p = projectById(pm.id);
       if (!p) continue;
       return {
-        text: `${p.title} — "${p.tagline}" ${p.description[0]}`,
+        text: `${p.title} — "${p.tagline}" ${p.id === "vannikawachh" ? p.description.slice(0, 2).join(" ") : p.description[0]}`,
         sources: [projectSource(pm.id), NOTE.projects],
       };
     }

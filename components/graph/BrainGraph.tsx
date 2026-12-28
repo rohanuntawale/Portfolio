@@ -87,15 +87,16 @@ export default function BrainGraph() {
     function seed() {
       const cx = W / 2;
       const cy = H / 2;
-      const ring = Math.min(W, H) * 0.32;
+      const ringX = W * 0.3;
+      const ringY = H * 0.3;
       nodes.forEach((n, i) => {
         if (n.id === "rohan") {
           n.x = cx;
           n.y = cy;
         } else {
           const a = (i / (nodes.length - 1)) * Math.PI * 2;
-          n.x = cx + Math.cos(a) * ring * (0.75 + 0.35 * Math.random());
-          n.y = cy + Math.sin(a) * ring * (0.75 + 0.35 * Math.random());
+          n.x = cx + Math.cos(a) * ringX * (0.75 + 0.35 * Math.random());
+          n.y = cy + Math.sin(a) * ringY * (0.75 + 0.35 * Math.random());
         }
       });
     }
@@ -104,8 +105,16 @@ export default function BrainGraph() {
       const rect = canvas!.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const first = W === 0;
+      const prevW = W;
+      const prevH = H;
       W = rect.width;
       H = rect.height;
+      if (!first && prevH > 0) {
+        for (const n of nodes) {
+          n.x *= W / prevW;
+          n.y *= H / prevH;
+        }
+      }
       canvas!.width = Math.round(W * dpr);
       canvas!.height = Math.round(H * dpr);
       if (first) seed();
@@ -177,11 +186,13 @@ export default function BrainGraph() {
         n.y += n.vy;
 
         // soft bounds
-        const m = 60;
-        if (n.x < m) n.vx += (m - n.x) * 0.02;
-        if (n.x > W - m) n.vx -= (n.x - (W - m)) * 0.02;
-        if (n.y < m + 30) n.vy += (m + 30 - n.y) * 0.02;
-        if (n.y > H - m) n.vy -= (n.y - (H - m)) * 0.02;
+        const mx = Math.min(60, W * 0.14);
+        const top = Math.min(50, H * 0.12);
+        const bottom = Math.min(60, H * 0.16);
+        if (n.x < mx) n.vx += (mx - n.x) * 0.02;
+        if (n.x > W - mx) n.vx -= (n.x - (W - mx)) * 0.02;
+        if (n.y < top) n.vy += (top - n.y) * 0.02;
+        if (n.y > H - bottom) n.vy -= (n.y - (H - bottom)) * 0.02;
       }
     }
 
