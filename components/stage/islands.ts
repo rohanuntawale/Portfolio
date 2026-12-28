@@ -27,6 +27,7 @@ export function rock(seed: number, r: number) {
 export interface Island {
   group: THREE.Group;
   update: (t: number) => void;
+  flight?: ReturnType<typeof vannikawachh>;
 }
 
 function sculpture(id: ProjectId, color: number, low: boolean): Sculpture {
@@ -94,6 +95,7 @@ export function buildIsland(id: ProjectId, index: number, at: [number, number, n
 
   return {
     group,
+    flight: id === "vannikawachh" ? (s as ReturnType<typeof vannikawachh>) : undefined,
     update: (t) => {
       s.update(t);
       orbit.rotation.z = t * 0.2;

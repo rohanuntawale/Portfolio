@@ -1,17 +1,17 @@
 import * as THREE from "three";
 import { buildDroneModel } from "@/components/drone/drone-model";
-import { glow, matte, part, smooth, type Sculpture } from "./kit";
+import { sampleMission } from "@/lib/drone-mission";
+import { glow, matte, part, type Sculpture } from "./kit";
 
-/** A sensing pole raises an alert and the response drone flies over to it. */
-export function vannikawachh(color: number): Sculpture {
+/** A sensing pole raises an alert and the response drone flies the mission. */
+export function vannikawachh(color: number): Sculpture & { drone: ReturnType<typeof buildDroneModel>; fly: (mission: number, dt: number, still: boolean) => void } {
   const g = new THREE.Group();
   const dark = matte(0x2a2d52);
   const main = matte(color, 0.45);
   const light = matte(0xfff4e6, 0.1);
 
-  // Sensing node on a pole.
   const pole = new THREE.Group();
-  pole.position.set(-2.6, 0, -1.2);
+  pole.position.set(-2.7, 0, -1.4);
   g.add(pole);
   part(pole, new THREE.CylinderGeometry(0.1, 0.16, 3.2, 8), dark, 0, 1.6);
   part(pole, new THREE.BoxGeometry(0.7, 0.5, 0.45), light, 0, 3.3);
@@ -24,16 +24,16 @@ export function vannikawachh(color: number): Sculpture {
     return r;
   });
 
-  // Landing pad.
-  const home = new THREE.Vector3(1.7, 0, -0.2);
+  // Mission coordinates map onto the island: home on the right, the incident on the left.
+  const toIsland = (x: number, z: number, out: THREE.Vector3) => out.set(0.3 - x * 2.4, 0, 0.4 + z * 2.2);
+  const home = toIsland(-0.55, 0.25, new THREE.Vector3());
+  const site = toIsland(0.55, -0.3, new THREE.Vector3());
+
   part(g, new THREE.CylinderGeometry(1.15, 1.2, 0.12, 24), dark, home.x, 0.06, home.z);
-  const h = part(g, new THREE.RingGeometry(0.85, 0.95, 32), glow(0x5ee0c8), home.x, 0.13, home.z);
-  h.rotation.x = -Math.PI / 2;
+  part(g, new THREE.RingGeometry(0.85, 0.95, 32), glow(0x5ee0c8), home.x, 0.13, home.z).rotation.x = -Math.PI / 2;
   for (const s of [-1, 1]) part(g, new THREE.BoxGeometry(0.1, 0.02, 0.8), glow(0xfff4e6), home.x + s * 0.25, 0.13, home.z);
   part(g, new THREE.BoxGeometry(0.5, 0.02, 0.1), glow(0xfff4e6), home.x, 0.13, home.z);
 
-  // Incident marker the drone responds to.
-  const site = new THREE.Vector3(-0.6, 0, 1.6);
   const target = part(g, new THREE.RingGeometry(0.45, 0.6, 32), glow(color, 0.9), site.x, 0.04, site.z);
   target.rotation.x = -Math.PI / 2;
   part(g, new THREE.CylinderGeometry(0.12, 0.2, 0.5, 8), main, site.x, 0.25, site.z);
@@ -41,64 +41,52 @@ export function vannikawachh(color: number): Sculpture {
   const drone = buildDroneModel();
   const craft = new THREE.Group();
   craft.rotation.order = "YXZ";
-  craft.scale.setScalar(5.2);
+  craft.scale.setScalar(5.6);
   craft.add(drone.group);
   g.add(craft);
 
-  // Camera beam while hovering over the site.
   const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-  const beamGeo = new THREE.ConeGeometry(0.8, 2.6, 24, 1, true);
-  beamGeo.translate(0, -1.3, 0);
+  const beamGeo = new THREE.ConeGeometry(0.8, 2.4, 24, 1, true);
+  beamGeo.translate(0, -1.2, 0);
   const beam = part(g, beamGeo, beamMat);
-
-  // Alert signal travelling from the node to the drone.
   const pulse = part(g, new THREE.IcosahedronGeometry(0.1, 1), glow(0x5ee0c8));
+  const from = new THREE.Vector3(pole.position.x + 0.25, 4.3, pole.position.z);
 
-  const from = new THREE.Vector3();
-  const to = new THREE.Vector3();
-  let last = 0;
-  const update = (t: number) => {
-    const dt = Math.min(0.05, Math.max(0, t - last));
-    last = t;
-    const T = 14;
-    const u = (t + 3) % T;
-    // 0-2 alert, 2-4 takeoff, 4-6 fly, 6-9 hover, 9-11 return, 11-13 land, 13-14 idle
-    const alert = u < 9 ? 1 : 0;
-    rings.forEach((r, i) => {
-      const k = (t * 0.6 + i / 3) % 1;
-      r.scale.setScalar(0.3 + k * 1.4);
-      (r.material as THREE.MeshBasicMaterial).opacity = (1 - k) * (alert ? 1 : 0.25);
-    });
-    beacon.scale.setScalar(alert ? 1 + Math.sin(t * 10) * 0.25 : 0.8);
-
-    const up = smooth(2, 4, u) * (1 - smooth(11, 13, u));
-    const out = smooth(4, 6, u) * (1 - smooth(9, 11, u));
-    const moving = (u > 4 && u < 6) || (u > 9 && u < 11);
-    craft.position.lerpVectors(home, site, out);
-    craft.position.y = 0.42 + up * 2.2 + Math.sin(t * 2) * 0.06 * up;
-    const heading = Math.atan2(site.x - home.x, site.z - home.z);
-    // Face the camera-ish side while flying so the drone reads clearly.
-    const turn = smooth(8.5, 9.5, u) * (1 - smooth(12, 13.5, u));
-    craft.rotation.y = heading + turn * Math.PI * (heading > 0 ? -1 : 1) + Math.sin(t * 0.7) * 0.2;
-    craft.rotation.x = moving ? 0.18 : 0;
-    craft.rotation.z = Math.sin(t * 1.4) * 0.03 * up;
-    drone.spin(dt, u > 1.5 && u < 13.3 ? 0.8 : 0);
-    const hover = smooth(6, 6.5, u) * (1 - smooth(8.5, 9, u));
-    drone.setRecording(hover > 0.5, t);
-    beam.visible = hover > 0.01;
+  let stage = "";
+  const fly = (t: number, dt: number, still: boolean) => {
+    const s = sampleMission(t);
+    stage = s.stage.id;
+    const air = still ? 0 : Math.min(1, s.y * 3);
+    toIsland(s.x, s.z, craft.position);
+    craft.position.y = 0.45 + s.y * 2.1 + Math.sin(t * 2.1) * 0.05 * air;
+    const sway = Math.sin(t * 1.3) * 0.025 * air;
+    // The island mapping mirrors x, so mirror the heading too.
+    craft.rotation.set(s.pitch + sway, -s.yaw, -s.roll + sway * 0.6);
+    drone.spin(dt, s.throttle);
+    const hover = stage === "HOVERING";
+    drone.setRecording(hover, still ? 0.2 : t);
+    beam.visible = hover;
     beam.position.copy(craft.position);
-    beamMat.opacity = 0.12 * hover;
-    target.scale.setScalar(1 + Math.sin(t * 4) * 0.12 * alert);
-
-    pulse.visible = u < 2.5;
+    beamMat.opacity = hover ? 0.12 : 0;
+    pulse.visible = stage === "ARMING";
     if (pulse.visible) {
-      from.set(pole.position.x + 0.25, 4.3, pole.position.z);
-      to.copy(craft.position);
-      const k = (u * 1.2) % 1;
-      pulse.position.lerpVectors(from, to, k);
+      const k = (s.progress * 3) % 1;
+      pulse.position.lerpVectors(from, craft.position, k);
       pulse.position.y += Math.sin(k * Math.PI) * 0.8;
     }
   };
+
+  const update = (t: number) => {
+    const alert = stage === "ARMING" || stage === "TAKEOFF" || stage === "ENROUTE" || stage === "HOVERING" ? 1 : 0.25;
+    rings.forEach((r, i) => {
+      const k = (t * 0.6 + i / 3) % 1;
+      r.scale.setScalar(0.3 + k * 1.4);
+      (r.material as THREE.MeshBasicMaterial).opacity = (1 - k) * alert;
+    });
+    beacon.scale.setScalar(alert === 1 ? 1 + Math.sin(t * 10) * 0.25 : 0.8);
+    target.scale.setScalar(1 + Math.sin(t * 4) * 0.12 * alert);
+  };
+  fly(0, 0, true);
   update(0);
-  return { obj: g, update };
+  return { obj: g, update, drone, fly };
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { createPortal } from "react-dom";
 import { DRONE_START, useWorld } from "@/components/stage/WorldProvider";
-import { droneParts, droneRole, droneStack, droneSummary, missionStages, type DronePartId } from "@/data/vannikawachh";
+import { droneParts, missionStages, type DronePartId } from "@/data/vannikawachh";
 import { sampleMission, stageStart } from "@/lib/drone-mission";
 
 function readTelemetry(t: number) {
@@ -48,9 +48,8 @@ export default function Drone3D() {
   const togglePart = (id: DronePartId) => setPicked((cur) => (cur === id ? null : id));
 
   return (
-    <section id="drone" data-stop aria-label="VanniKawachh drone" className={quality === "none" ? "relative" : "relative h-[170vh]"}>
-      <div className={quality === "none" ? "flex justify-center px-4 py-6" : "sticky top-0 flex h-dvh items-end justify-center px-4 pb-4 pt-20 wide:items-center wide:justify-start wide:px-10 wide:pb-6"}>
-        {quality !== "none" && (
+    <>
+        {world && quality !== "none" && createPortal(
           <div data-testid="drone-viewport" className="pointer-events-none fixed inset-0 z-10">
             {droneParts.map((p, i) => {
               const on = p.id === activeId;
@@ -87,21 +86,17 @@ export default function Drone3D() {
                 </div>
               );
             })}
-          </div>
+          </div>,
+          document.body,
         )}
 
-        <aside data-testid="drone-panel" className="card relative z-20 flex max-h-[52vh] w-full max-w-lg flex-col gap-3 overflow-y-auto p-5 wide:max-h-[calc(100dvh-7rem)] wide:w-[400px]">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="eyebrow text-accent">Flight deck</p>
-              <h2 className="heading mt-1.5 text-3xl">VanniKawachh</h2>
-            </div>
+        <div data-testid="drone-panel" className="relative z-20 mt-4 flex flex-col gap-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="eyebrow text-accent">Flight deck</p>
             <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="btn btn-sm shrink-0">
               {expanded ? "Close" : "Inspect"}
             </button>
           </div>
-          <p className="hidden text-sm leading-snug text-dim wide:block">{droneSummary}</p>
-
           <div className="min-h-[3.6rem] border-l-2 border-signal pl-3" data-testid="drone-part">
             <p className="text-sm font-bold">
               <span className="font-data text-signal">{activeIndex + 1}</span> {active.name}
@@ -110,10 +105,10 @@ export default function Drone3D() {
           </div>
 
           {expanded && (
-            <ul className="flex flex-wrap gap-1.5" aria-label="Drone parts">
+            <ul className="flex gap-1.5 overflow-x-auto pb-1 wide:flex-wrap wide:overflow-visible wide:pb-0" aria-label="Drone parts">
               {droneParts.map((p, i) => (
-                <li key={p.id}>
-                  <button type="button" onClick={() => togglePart(p.id)} aria-pressed={picked === p.id} className={`btn btn-sm ${p.id === activeId ? "border-signal" : ""}`}>
+                <li key={p.id} className="shrink-0">
+                  <button type="button" onClick={() => togglePart(p.id)} aria-pressed={picked === p.id} className={`btn btn-sm whitespace-nowrap ${p.id === activeId ? "border-signal" : ""}`}>
                     {i + 1}. {p.name}
                   </button>
                 </li>
@@ -135,7 +130,7 @@ export default function Drone3D() {
                 );
               })}
             </ol>
-            <p className="min-h-[2.7em] text-[13px] leading-snug text-dim">
+            <p className="hidden min-h-[2.7em] text-[13px] leading-snug text-dim wide:block">
               <span className="font-data text-xs text-paper">{stage.id}</span> {stage.detail}
             </p>
           </div>
@@ -153,14 +148,8 @@ export default function Drone3D() {
             ))}
           </dl>
 
-          <div className="text-[13px] text-dim">
-            {expanded && <p aria-label="Stack">{droneStack.join(" · ")}</p>}
-            <p>{droneRole}</p>
-            <Link href="/projects#vannikawachh" className="link mt-1 inline-block">Case study →</Link>
-            {expanded && <p className="mt-1 text-xs">Mission replay. Validated in ArduCopter SITL.</p>}
-          </div>
-        </aside>
-      </div>
-    </section>
+          {expanded && <p className="text-xs text-dim">Mission replay. Validated in ArduCopter SITL.</p>}
+        </div>
+    </>
   );
 }

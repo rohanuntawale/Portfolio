@@ -1,11 +1,9 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { buildDroneModel } from "@/components/drone/drone-model";
 import { droneParts, type DronePartId } from "@/data/vannikawachh";
 import { projects } from "@/data/projects";
-import { sampleMission } from "@/lib/drone-mission";
 import { clampToBounds, stepNodes, type StarEdge, type StarNode } from "@/lib/constellation";
-import { CONSTELLATION, DRONE_PAD, FINALE, HERO, ISLANDS, sampleStop, stopAt, stops, type Vec3 } from "@/lib/journey";
+import { CONSTELLATION, FINALE, HERO, ISLANDS, sampleStop, stopAt, stops, type Vec3 } from "@/lib/journey";
 import { pixelRatioFor, type Quality } from "@/lib/quality";
 import { buildClouds, buildLanterns, buildSky, buildStars, buildTerrain, buildTrees, buildWater } from "./environment";
 import { buildBust } from "./bust";
@@ -23,7 +21,8 @@ export interface WorldHooks {
 }
 
 const SKILLS_STOP = stops.findIndex((s) => s.id === "skills");
-const DRONE_STOP = stops.findIndex((s) => s.id === "drone");
+const DRONE_INDEX = projects.findIndex((p) => p.id === "vannikawachh");
+const DRONE_STOP = DRONE_INDEX + 1;
 const SPACE_STOP = stops.findIndex((s) => s.id === "island-4");
 const SPACE = new THREE.Color(0x000004);
 const WHITE = new THREE.Color(0xfff2e0);
@@ -88,9 +87,7 @@ export class World {
   private moving = true;
   private labelSizes: [number, number][] = [];
 
-  private drone = buildDroneModel();
-  private craft = new THREE.Group();
-  private pad = new THREE.Group();
+  private flight: NonNullable<ReturnType<typeof buildIsland>["flight"]>;
   private env: THREE.WebGLRenderTarget | null = null;
   private sinceUi = 0;
   private finale = new THREE.Group();
@@ -207,7 +204,7 @@ export class World {
     this.paintNodes();
     this.layoutNodes();
 
-    // Drone on its own pad.
+    this.flight = this.islands[DRONE_INDEX].flight!;
     const pmrem = new THREE.PMREMGenerator(r);
     const room = new RoomEnvironment();
     this.env = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 64 });
@@ -219,25 +216,7 @@ export class World {
         o.material.envMapIntensity = (o.material.userData.env as number | undefined) ?? 0.9;
       }
     };
-    this.drone.group.traverse(reflect);
     for (const isl of this.islands) isl.group.traverse(reflect);
-    this.pad.position.set(...DRONE_PAD);
-    s.add(this.pad);
-    const deck = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.3, 0.5, 10), new THREE.MeshLambertMaterial({ color: 0x3d4a7a, emissive: 0x10142e, flatShading: true }));
-    deck.position.y = -0.25;
-    this.pad.add(deck);
-    const under = rock(9, 3.3);
-    under.position.y = -0.5;
-    this.pad.add(under);
-    const mark = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.35, 48), new THREE.MeshBasicMaterial({ color: 0x5ee0c8, side: THREE.DoubleSide }));
-    mark.rotation.x = -Math.PI / 2;
-    mark.position.y = 0.02;
-    this.pad.add(mark);
-    this.craft.scale.setScalar(6);
-    this.craft.rotation.order = "YXZ";
-    this.craft.add(this.drone.group);
-    this.pad.add(this.craft);
-
     // Finale: a great ringed planet.
     this.finale.position.set(...FINALE);
     s.add(this.finale);
@@ -434,7 +413,7 @@ export class World {
       // Only animate islands near the camera.
       if (isl.group.visible && (Math.abs(this.f - (i + 1)) < 2.5 || this.still)) isl.update(t);
     });
-    const rise = THREE.MathUtils.smoothstep(this.f, DRONE_STOP + 0.1, DRONE_STOP + 0.9);
+    const rise = THREE.MathUtils.smoothstep(this.f, SKILLS_STOP + 0.1, SKILLS_STOP + 0.9);
     this.finale.visible = rise > 0;
     this.finale.position.y = FINALE[1] - (1 - rise) * 60;
     this.finale.rotation.y = t * 0.05;
@@ -458,7 +437,6 @@ export class World {
     let v: number[];
     if (id === "hero") v = [HERO[0], HERO[1] + 0.4, HERO[2] + 15, HERO[0], HERO[1] - 4.2, HERO[2]];
     else if (id === "skills") v = [CONSTELLATION[0], CONSTELLATION[1], CONSTELLATION[2] + 18, CONSTELLATION[0], CONSTELLATION[1] + 0.6, CONSTELLATION[2]];
-    else if (id === "drone") v = [DRONE_PAD[0], DRONE_PAD[1] + 3, DRONE_PAD[2] + 12.5, DRONE_PAD[0], DRONE_PAD[1] - 1.8, DRONE_PAD[2]];
     else if (id === "finale") v = [FINALE[0], FINALE[1] - 12, FINALE[2] + 62, FINALE[0], FINALE[1] - 20, FINALE[2]];
     else {
       const [x, y, z] = ISLANDS[i - 1];
@@ -574,21 +552,12 @@ export class World {
 
   // Drone
   private updateDrone(dt: number) {
-    const near = this.f > DRONE_STOP - 0.9 && this.f < DRONE_STOP + 1;
-    this.pad.visible = near;
-    if (!near) return;
-    this.pad.position.y = DRONE_PAD[1] - (1 - THREE.MathUtils.smoothstep(this.f, DRONE_STOP - 0.9, DRONE_STOP - 0.2)) * 30;
+    if (!this.islands[DRONE_INDEX].group.visible) return;
     const h = this.hooks;
     h.droneTime.current += dt;
     const t = h.droneTime.current;
-    const s = sampleMission(t);
-    const air = this.still ? 0 : Math.min(1, s.y * 3);
-    this.craft.position.set(s.x * 0.8, 0.6 + s.y * 1.2 + Math.sin(t * 2.1) * 0.04 * air, s.z * 0.8);
-    const sway = Math.sin(t * 1.3) * 0.025 * air;
-    this.craft.rotation.set(s.pitch + sway, s.yaw, s.roll + sway * 0.6);
-    this.drone.spin(dt, s.throttle);
-    this.drone.setRecording(s.stage.id === "HOVERING", this.still ? 0.2 : t);
-    this.drone.highlight(h.droneActive.current);
+    this.flight.fly(t, dt, this.still);
+    this.flight.drone.highlight(Math.abs(this.f - DRONE_STOP) < 0.5 ? h.droneActive.current : null);
     this.sinceUi += dt;
     if (this.sinceUi > 0.25) {
       this.sinceUi = 0;
@@ -625,7 +594,7 @@ export class World {
         this.place(el, 0, 0, false);
         continue;
       }
-      this.drone.anchors[p.id].getWorldPosition(this.v3).project(this.camera);
+      this.flight.drone.anchors[p.id].getWorldPosition(this.v3).project(this.camera);
       this.place(el, (this.v3.x * 0.5 + 0.5) * this.w, (-this.v3.y * 0.5 + 0.5) * this.h, true);
     }
   }
@@ -642,7 +611,6 @@ export class World {
     window.removeEventListener("scroll", this.onScroll);
     window.removeEventListener("pointermove", this.onPointer);
     document.removeEventListener("visibilitychange", this.onVisibility);
-    this.drone.dispose();
     this.env?.dispose();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

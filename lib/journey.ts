@@ -21,8 +21,7 @@ export const ISLANDS: Vec3[] = [
 
 export const HERO: Vec3 = [5, 3.4, -6];
 export const CONSTELLATION: Vec3 = [0, 22, -240];
-export const DRONE_PAD: Vec3 = [22.5, 18, -290];
-export const FINALE: Vec3 = [0, 46, -380];
+export const FINALE: Vec3 = [0, 46, -340];
 
 export const stops: Stop[] = [
   { id: "hero", camera: [0, 3.8, 6], look: [0.6, 3.6, -6], night: 0 },
@@ -35,8 +34,7 @@ export const stops: Stop[] = [
   // Autopilot: chasing the spaceship through open space.
   { id: "island-4", camera: [ISLANDS[4][0] + 2.5, ISLANDS[4][1] + 3.2, ISLANDS[4][2] + 11], look: [ISLANDS[4][0] - 5.5, ISLANDS[4][1] + 0.5, ISLANDS[4][2] - 3], night: 1 },
   { id: "skills", camera: [0, 22, -222], look: [0, 22, -240], night: 1 },
-  { id: "drone", camera: [20, 21, -280.5], look: [20, 19, -290], night: 1 },
-  { id: "finale", camera: [0, 28, -322], look: [0, 38, -380], night: 1 },
+  { id: "finale", camera: [0, 28, -282], look: [0, 38, -340], night: 1 },
 ];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

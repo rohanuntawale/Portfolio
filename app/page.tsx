@@ -18,7 +18,9 @@ function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-30">
       <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 md:px-8">
-        <Link href="/" className="heading shadow-text text-xl">RU</Link>
+        <Link href="/" aria-label={`${profile.shortName}, home`} className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-signal bg-[linear-gradient(180deg,#2b2a6b,#ff8a5c)]">
+          <Image src="/portrait/rohan-face.webp" alt="" width={160} height={160} priority className="h-full w-full object-cover" />
+        </Link>
         <nav aria-label="Sections" className="order-last flex w-full justify-between rounded-full bg-ink/70 p-1 text-[13px] sm:order-none sm:mx-auto sm:w-auto sm:gap-1 sm:px-2 sm:text-sm">
           {pages.map((p) => (
             <Link key={p.href} href={p.href} className="whitespace-nowrap rounded-full px-2 py-1 sm:px-2.5 text-paper/80 hover:bg-paper/10 hover:text-paper">
@@ -72,19 +74,23 @@ function Islands() {
     return (
       <section key={p.id} id={`island-${p.id}`} data-stop aria-labelledby={`t-${p.id}`} className={flat ? "relative" : "relative h-[150vh]"}>
         <div className={flat ? "flex justify-center px-4 py-4" : `sticky top-0 flex h-dvh items-end justify-center px-4 pb-6 pt-24 wide:items-center wide:px-12 ${left ? "wide:justify-start" : "wide:justify-end"}`}>
-          <article className="card w-full max-w-md p-6 wide:p-8">
+          <article className={`card w-full max-w-md p-6 wide:p-8 ${p.id === "vannikawachh" ? "max-h-[58dvh] overflow-y-auto wide:max-h-[calc(100dvh-7rem)] wide:p-6" : ""}`}>
             <p className="eyebrow" style={{ color: TINTS[i] }}>
               {p.index} / {String(projects.length).padStart(2, "0")} · {p.category}
             </p>
             <h2 id={`t-${p.id}`} className="heading mt-3 text-4xl wide:text-5xl">{p.title}</h2>
-            <p className="mt-4 text-lg leading-snug">{p.tagline}</p>
-            <p className="mt-3 hidden leading-relaxed text-dim wide:block">{p.problem}</p>
-            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
+            <p className={`mt-4 text-lg leading-snug ${p.id === "vannikawachh" ? "hidden wide:block" : ""}`}>{p.tagline}</p>
+            {p.id === "vannikawachh" ? (
+              <Drone3D />
+            ) : (
+              <p className="mt-3 hidden leading-relaxed text-dim wide:block">{p.problem}</p>
+            )}
+            <ul className={`mt-4 flex flex-wrap gap-1.5 ${p.id === "vannikawachh" ? "hidden" : ""}`} aria-label="Stack">
               {p.stack.slice(0, 5).map((s) => (
                 <li key={s} className="rounded-full border border-hairline px-2.5 py-0.5 font-data text-[11px] text-dim">{s}</li>
               ))}
             </ul>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className={`${p.id === "vannikawachh" ? "mt-4" : "mt-6"} flex flex-wrap gap-2`}>
               <Link href={`/projects#${p.id}`} className="btn btn-primary btn-sm">Case study and demo →</Link>
               {p.href && (
                 <a href={p.href} target="_blank" rel="noopener noreferrer" className="btn btn-sm">Code ↗</a>
@@ -124,7 +130,6 @@ export default function Landing() {
         <Hero />
         <Islands />
         <BrainGraph />
-        <Drone3D />
         <Finale />
       </main>
     </WorldProvider>
