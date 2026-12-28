@@ -208,3 +208,11 @@ test("3D rendering caps pixel ratio and loads lazily", () => {
     assert.doesNotMatch(src, /^import (?!type)[^;]*from "(three|\.\/world)"/m, f);
   }
 });
+
+test("every project has its own 3D scene and the portrait has a depth map", () => {
+  for (const p of projects) {
+    assert.ok(readFileSync(path.join(root, `components/stage/sculptures/${p.id}.ts`), "utf8").includes("Sculpture"), p.id);
+  }
+  assert.ok(readFileSync(path.join(root, "public/portrait/rohan-depth.png")).length > 0);
+  assert.ok(journey.stops.some((s) => s.id === "island-4"));
+});

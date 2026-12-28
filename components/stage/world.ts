@@ -8,6 +8,7 @@ import { clampToBounds, stepNodes, type StarEdge, type StarNode } from "@/lib/co
 import { CONSTELLATION, DRONE_PAD, FINALE, HERO, ISLANDS, sampleStop, stopAt, stops, type Vec3 } from "@/lib/journey";
 import { pixelRatioFor, type Quality } from "@/lib/quality";
 import { buildClouds, buildLanterns, buildSky, buildStars, buildTerrain, buildTrees, buildWater } from "./environment";
+import { buildBust } from "./bust";
 import { buildIsland, rock } from "./islands";
 import { ISLAND_COLORS } from "./palette";
 
@@ -23,6 +24,9 @@ export interface WorldHooks {
 
 const SKILLS_STOP = stops.findIndex((s) => s.id === "skills");
 const DRONE_STOP = stops.findIndex((s) => s.id === "drone");
+const SPACE_STOP = stops.findIndex((s) => s.id === "island-4");
+const SPACE = new THREE.Color(0x000004);
+const WHITE = new THREE.Color(0xfff2e0);
 
 const DUSK = { top: new THREE.Color(0x2b2a6b), horizon: new THREE.Color(0xff8a5c), fog: new THREE.Color(0xe07a6a) };
 const NIGHT = { top: new THREE.Color(0x010208), horizon: new THREE.Color(0x0c0f30), fog: new THREE.Color(0x090b24) };
@@ -68,6 +72,9 @@ export class World {
   private hero = new THREE.Group();
   private heroRing: THREE.Mesh;
   private heroOrbit: THREE.Mesh;
+  private bust: ReturnType<typeof buildBust> | null = null;
+  private disposed = false;
+  private valley = new THREE.Group();
 
   nodes: StarNode[];
   private constellation = new THREE.Group();
@@ -118,11 +125,10 @@ export class World {
     this.stars = buildStars(low);
     s.add(this.stars);
     this.clouds = buildClouds(low);
-    s.add(buildTerrain(low), buildTrees(low), this.clouds);
     this.water = buildWater(low);
-    s.add(this.water);
     this.lanterns = buildLanterns(low);
-    s.add(this.lanterns.mesh);
+    this.valley.add(buildTerrain(low), buildTrees(low), this.clouds, this.water, this.lanterns.mesh);
+    s.add(this.valley);
     this.sun.position.set(-30, 40, -60);
     this.fill.position.set(20, 15, 60);
     s.add(this.sun, this.hemi, this.fill);
@@ -141,7 +147,7 @@ export class World {
     rim.position.y = -1.83;
     this.hero.add(rim);
     this.heroRing = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.07, 8, 96), new THREE.MeshBasicMaterial({ color: 0xff7a59 }));
-    this.heroRing.position.set(0, 0.3, -0.4);
+    this.heroRing.position.set(0, 0.3, -1.55);
     this.hero.add(this.heroRing);
     const halo = new THREE.Mesh(
       new THREE.CircleGeometry(2.55, 64),
@@ -157,23 +163,23 @@ export class World {
         }`,
       }),
     );
-    halo.position.set(0, 0.3, -0.45);
+    halo.position.set(0, 0.3, -1.6);
     this.hero.add(halo);
     const orbit = new THREE.Mesh(new THREE.TorusGeometry(3.0, 0.02, 4, 96, Math.PI * 1.4), new THREE.MeshBasicMaterial({ color: 0x5ee0c8, transparent: true, opacity: 0.7 }));
-    orbit.position.set(0, 0.3, -0.5);
+    orbit.position.set(0, 0.3, -1.65);
     this.hero.add(orbit);
     this.heroOrbit = orbit;
-    new THREE.TextureLoader().load("/portrait/rohan.webp", (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const img = tex.image as HTMLImageElement;
-      const ph = 4.3;
-      const pw = ph * (img.width / img.height);
-      const portrait = new THREE.Mesh(
-        new THREE.PlaneGeometry(pw, ph),
-        new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false }),
-      );
-      portrait.position.set(0, -1.85 + ph / 2, 0);
-      this.hero.add(portrait);
+    const loader = new THREE.ImageLoader();
+    Promise.all([loader.loadAsync("/portrait/rohan.webp"), loader.loadAsync("/portrait/rohan-depth.png")]).then(([photo, depth]) => {
+      if (this.disposed) return;
+      this.bust = buildBust(photo, depth, 4.1, low);
+      this.bust.group.position.y = -1.83;
+      this.hero.add(this.bust.group);
+      const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.scale.set(1, 0.45, 1);
+      shadow.position.y = 0.01;
+      this.bust.group.add(shadow);
       this.invalidate();
     });
 
@@ -207,12 +213,14 @@ export class World {
     this.env = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 64 });
     room.dispose();
     pmrem.dispose();
-    this.drone.group.traverse((o) => {
+    const reflect = (o: THREE.Object3D) => {
       if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
         o.material.envMap = this.env!.texture;
-        o.material.envMapIntensity = 0.9;
+        o.material.envMapIntensity = (o.material.userData.env as number | undefined) ?? 0.9;
       }
-    });
+    };
+    this.drone.group.traverse(reflect);
+    for (const isl of this.islands) isl.group.traverse(reflect);
     this.pad.position.set(...DRONE_PAD);
     s.add(this.pad);
     const deck = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.3, 0.5, 10), new THREE.MeshLambertMaterial({ color: 0x3d4a7a, emissive: 0x10142e, flatShading: true }));
@@ -343,7 +351,7 @@ export class World {
     this.time += dt;
     const t = this.time;
 
-    if (!this.still) this.f += (this.target - this.f) * (1 - Math.exp(-dt * 5));
+    if (!this.still) this.f += (this.target - this.f) * (1 - Math.exp(-Math.min(0.25, raw / 1000) * 5));
     const night = sampleStop(this.f, this.cam, this.look);
     this.hooks.onStop(this.f);
 
@@ -392,6 +400,22 @@ export class World {
     this.hemi.color.lerpColors(SUN_DUSK, SUN_NIGHT, night);
     this.fill.color.lerpColors(SUN_DUSK, SUN_NIGHT, night);
     this.fill.intensity = 0.9 - night * 0.3;
+    // Open space around the Autopilot stop.
+    const space = 1 - THREE.MathUtils.smoothstep(Math.abs(this.f - SPACE_STOP), 0.25, 0.75);
+    if (space > 0) {
+      u.uTop.value.lerp(SPACE, space);
+      u.uHorizon.value.lerp(SPACE, space);
+      this.fog.color.lerp(SPACE, space);
+      wu.uFog.value.copy(this.fog.color);
+      wu.uSky.value.copy(u.uHorizon.value);
+    }
+    u.uSunVis.value = 1 - space;
+    this.sun.intensity += space * 1.6;
+    this.sun.color.lerp(WHITE, space);
+    this.hemi.intensity -= space * 0.5;
+    this.fill.intensity -= space * 0.4;
+    this.valley.visible = space < 0.98;
+    this.valley.position.y = -space * 40;
     const cm = this.clouds.material as THREE.MeshLambertMaterial;
     cm.opacity = 0.9 * (1 - THREE.MathUtils.smoothstep(night, 0.4, 0.95));
     this.clouds.visible = cm.opacity > 0.01;
@@ -399,12 +423,17 @@ export class World {
     this.lanterns.update(t, c.position);
     this.hero.position.y = HERO[1] + Math.sin(t * 0.9) * 0.15;
     this.hero.rotation.y = -0.25 + this.sway.x * 0.15;
+    if (this.bust) this.bust.group.rotation.y = Math.sin(t * 0.5 + 0.8) * 0.38 + this.sway.x * 0.2;
     this.heroRing.rotation.z = t * 0.2;
     this.heroOrbit.rotation.z = t * 0.25;
-    for (const isl of this.islands) {
-      isl.group.visible = Math.abs(isl.group.position.z - c.position.z) < 200;
-      if (isl.group.visible) isl.update(t);
-    }
+    this.islands.forEach((isl, i) => {
+      if (i === SPACE_STOP - 1) {
+        isl.group.visible = space > 0.02;
+        isl.group.scale.setScalar(Math.max(0.001, space));
+      } else isl.group.visible = space < 0.98 && isl.group.position.z < c.position.z + 10 && c.position.z - isl.group.position.z < 200;
+      // Only animate islands near the camera.
+      if (isl.group.visible && (Math.abs(this.f - (i + 1)) < 2.5 || this.still)) isl.update(t);
+    });
     const rise = THREE.MathUtils.smoothstep(this.f, DRONE_STOP + 0.1, DRONE_STOP + 0.9);
     this.finale.visible = rise > 0;
     this.finale.position.y = FINALE[1] - (1 - rise) * 60;
@@ -433,7 +462,7 @@ export class World {
     else if (id === "finale") v = [FINALE[0], FINALE[1] - 12, FINALE[2] + 62, FINALE[0], FINALE[1] - 20, FINALE[2]];
     else {
       const [x, y, z] = ISLANDS[i - 1];
-      v = [x * 0.6, y + (i === 5 ? 9 : 4), z + 19, x, y - 3.2, z];
+      v = i === SPACE_STOP ? [x + 1, y + 4, z + 16, x, y - 4, z] : [x * 0.6, y + 4.5, z + 17, x, y - 2.2, z];
     }
     return (this.phoneCache[i] = v);
   }
@@ -606,7 +635,9 @@ export class World {
   }
 
   dispose() {
+    this.disposed = true;
     this.stop();
+    this.bust?.texture.dispose();
     window.removeEventListener("resize", this.resize);
     window.removeEventListener("scroll", this.onScroll);
     window.removeEventListener("pointermove", this.onPointer);

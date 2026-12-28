@@ -16,7 +16,7 @@ export const ISLANDS: Vec3[] = [
   [-10, 4, -78],
   [10, 6, -116],
   [-10, 8, -154],
-  [9, 10, -192],
+  [6, 90, -192],
 ];
 
 export const HERO: Vec3 = [5, 3.4, -6];
@@ -26,12 +26,14 @@ export const FINALE: Vec3 = [0, 46, -380];
 
 export const stops: Stop[] = [
   { id: "hero", camera: [0, 3.8, 6], look: [0.6, 3.6, -6], night: 0 },
-  ...ISLANDS.map(([x, y, z], i): Stop => ({
+  ...ISLANDS.slice(0, 4).map(([x, y, z], i): Stop => ({
     id: `island-${i}`,
-    camera: [x > 0 ? x - 11 : x + 11, y + (i === 4 ? 8 : 3.5), z + 15],
-    look: [x > 0 ? x - 3.5 : x + 3.5, y + 1, z],
+    camera: [x > 0 ? x - 10 : x + 10, y + 3.8, z + 14],
+    look: [x > 0 ? x - 3.5 : x + 3.5, y + 1.8, z],
     night: 0.15 + i * 0.17,
   })),
+  // Autopilot: chasing the spaceship through open space.
+  { id: "island-4", camera: [ISLANDS[4][0] + 2.5, ISLANDS[4][1] + 3.2, ISLANDS[4][2] + 11], look: [ISLANDS[4][0] - 5.5, ISLANDS[4][1] + 0.5, ISLANDS[4][2] - 3], night: 1 },
   { id: "skills", camera: [0, 22, -222], look: [0, 22, -240], night: 1 },
   { id: "drone", camera: [20, 21, -280.5], look: [20, 19, -290], night: 1 },
   { id: "finale", camera: [0, 28, -322], look: [0, 38, -380], night: 1 },

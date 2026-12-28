@@ -102,6 +102,7 @@ export function buildSky() {
       uSun: { value: new THREE.Color(0xffd29a) },
       uSunDir: { value: new THREE.Vector3(0.02, 0.2, -1).normalize() },
       uNight: { value: 0 },
+      uSunVis: { value: 1 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -116,6 +117,7 @@ export function buildSky() {
       uniform vec3 uSun;
       uniform vec3 uSunDir;
       uniform float uNight;
+      uniform float uSunVis;
       varying vec3 vDir;
       void main() {
         vec3 d = normalize(vDir);
@@ -124,7 +126,7 @@ export function buildSky() {
         float s = max(dot(d, uSunDir), 0.0);
         vec3 sunCol = mix(uSun, vec3(0.6, 0.68, 1.0), uNight);
         float disc = mix(0.9985, 0.9994, uNight);
-        col += sunCol * (pow(s, 8.0) * 0.35 * (1.0 - uNight * 0.85) + pow(s, 90.0) * 0.3 * (1.0 - uNight * 0.6) + smoothstep(disc, disc + 0.0003, s) * mix(1.2, 0.8, uNight));
+        col += uSunVis * sunCol * (pow(s, 8.0) * 0.35 * (1.0 - uNight * 0.85) + pow(s, 90.0) * 0.3 * (1.0 - uNight * 0.6) + smoothstep(disc, disc + 0.0003, s) * mix(1.2, 0.8, uNight));
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`,
