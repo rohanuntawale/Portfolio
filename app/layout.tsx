@@ -4,6 +4,7 @@ import { GameProvider } from "@/lib/game-context";
 import { AskProvider } from "@/lib/ask-context";
 import AchievementToast from "@/components/hud/AchievementToast";
 import AskBrain from "@/components/ask/AskBrain";
+import SpaceBackground from "@/components/bg/SpaceBackground";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -55,7 +56,8 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${spectral.variable} ${plexMono.variable}`}
     >
-      <body className="bg-ink text-paper antialiased">
+      <body className="bg-ink text-paper antialiased relative min-h-screen">
+        <SpaceBackground />
         <GameProvider>
           <AskProvider>
             {children}
