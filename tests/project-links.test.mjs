@@ -217,6 +217,33 @@ test("every project has its own 3D scene and the hero is an avatar", () => {
   assert.ok(journey.stops.some((s) => s.id === "island-4"));
 });
 
+test("ask answers the question that was asked", () => {
+  const gigzs = ask("What did you do at GIGZS?").text;
+  const qwen = ask("Tell me about Qwen-Gate").text;
+  const vanni = ask("What is VanniKawachh?").text;
+  const open = ask("Are you open to work?").text;
+  const email = ask("What's your email?").text;
+  const cgpa = ask("What is your CGPA?").text;
+  const stack = ask("What stack do you use?").text;
+  const who = ask("Who are you?").text;
+  const answers = [gigzs, qwen, vanni, open, email, cgpa, stack, who];
+  assert.equal(new Set(answers).size, answers.length);
+  assert.match(gigzs, /agent workflows/i);
+  assert.match(gigzs, /RAG pipelines/i);
+  assert.match(qwen, /rate limit/i);
+  assert.match(vanni, /women's safety/i);
+  assert.match(open, /Looking for AI Engineer roles/);
+  assert.match(email, /untawalerohan@gmail\.com/);
+  assert.doesNotMatch(email, /Looking for AI Engineer roles/);
+  assert.match(cgpa, /7\.19/);
+  assert.doesNotMatch(cgpa, /Coursework/);
+  assert.match(stack, /FastAPI/);
+  assert.match(who, /Rohan Ninad Untawale/);
+  assert.match(ask("What languages do you speak?").text, /English, Hindi and Marathi/);
+  assert.match(ask("What programming languages do you know?").text, /Python, SQL and C\+\+/);
+  assert.notEqual(ask("What languages do you speak?").text, ask("What programming languages do you know?").text);
+});
+
 test("every inner page names a camera view that exists", () => {
   for (const page of ["projects", "about", "journey", "contact", "facts"]) {
     const src = readFileSync(path.join(root, `app/(brain)/${page}/page.tsx`), "utf8");
