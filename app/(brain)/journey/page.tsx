@@ -33,9 +33,9 @@ export default function JourneyPage() {
                   <Tilt className="glass p-6 md:p-8" max={4}>
                     <p className="eyebrow" style={{ color: c }}>{KIND[s.kind]}</p>
                     <p className="mt-2 font-data text-sm text-dim md:hidden">{s.period}</p>
-                    <h2 className="heading mt-3 text-3xl md:text-4xl">{s.title}</h2>
-                    <p className="mt-2 text-dim">{s.org}</p>
-                    {s.result && <p className="chip mt-4 inline-block">{s.result}</p>}
+                    <h2 className="heading mt-3 min-w-0 break-words text-3xl leading-tight md:text-4xl">{s.title}</h2>
+                    <p className="mt-2 break-words text-dim">{s.org}</p>
+                    {s.result && <p className="chip mt-4 inline-block max-w-full break-words">{s.result}</p>}
                     {s.details.length > 0 && (
                       <ul className="mt-5 space-y-3 text-paper/85">
                         {s.details.map((d) => (

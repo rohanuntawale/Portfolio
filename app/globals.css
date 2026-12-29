@@ -100,6 +100,9 @@ body {
   }
   .glass {
     position: relative;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
     background:
       linear-gradient(160deg, color-mix(in srgb, var(--tint, var(--color-signal)) 12%, transparent), transparent 45%),

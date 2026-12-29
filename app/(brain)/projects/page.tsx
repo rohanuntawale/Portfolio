@@ -37,14 +37,14 @@ export default function ProjectsPage() {
       kicker="What I've built"
       intro="Five projects, each with a short writeup and a small demo you can try on the page."
       aside={
-        <ol className="grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-5">
+        <ol className="grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {projects.map((p, i) => (
-            <li key={p.id} className={i === projects.length - 1 ? "col-span-2 md:col-span-1" : ""}>
-              <Tilt className="glass h-full" style={tint(i)}>
-                <a href={`#${p.id}`} className="group flex h-full flex-col p-4">
+            <li key={p.id} className={`min-w-0 ${i === projects.length - 1 ? "col-span-2 md:col-span-1" : ""}`}>
+              <Tilt className="glass h-full min-w-0" style={tint(i)}>
+                <a href={`#${p.id}`} className="group flex h-full min-w-0 flex-col p-4">
                   <span className="font-data text-xs" style={{ color: TINTS[i] }}>{p.index}</span>
-                  <span className="heading mt-3 text-xl md:text-2xl">{p.title}</span>
-                  <span className="mt-2 text-xs text-dim">{p.category}</span>
+                  <span className="heading mt-3 min-w-0 text-base leading-tight break-words sm:text-lg">{p.title}</span>
+                  <span className="mt-2 min-w-0 break-words text-xs text-dim">{p.category}</span>
                   <span aria-hidden="true" className="mt-auto pt-4 text-sm transition-transform duration-300 group-hover:translate-y-1" style={{ color: TINTS[i] }}>↓</span>
                 </a>
               </Tilt>
@@ -59,7 +59,7 @@ export default function ProjectsPage() {
             <Reveal>
               <header className="shadow-text mb-8">
                 <p className="eyebrow tag" style={{ color: TINTS[i] }}>{p.index} / {String(projects.length).padStart(2, "0")} · {p.category}</p>
-                <h2 className="heading mt-3 text-5xl md:text-7xl">{p.title}</h2>
+                <h2 className="heading mt-3 break-words text-5xl md:text-7xl">{p.title}</h2>
                 <p className="mt-4 text-xl leading-snug">{p.tagline}</p>
               </header>
             </Reveal>
@@ -105,9 +105,9 @@ export default function ProjectsPage() {
             <li key={b.title}>
               <Reveal delay={i * 100} className="h-full">
                 <Tilt className="glass flex h-full flex-col gap-3 p-6" style={tint(i + 1)}>
-                  <h3 className="heading text-2xl">{b.title}</h3>
+                  <h3 className="heading min-w-0 break-words text-2xl">{b.title}</h3>
                   <p className="text-paper/85">{b.summary}</p>
-                  <p className="font-data text-xs text-dim">{b.stack}</p>
+                  <p className="min-w-0 break-words font-data text-xs text-dim">{b.stack}</p>
                   <div className="mt-auto pt-2"><Links href={b.href} live={b.live} /></div>
                 </Tilt>
               </Reveal>

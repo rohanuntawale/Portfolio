@@ -41,7 +41,7 @@ export default function ContactPage() {
                   className="group flex h-full flex-col gap-3 p-6"
                 >
                   <span className="flex items-center justify-between">
-                    <span className="heading text-3xl" style={{ color: r.tint }}>{r.label}</span>
+                    <span className="heading min-w-0 break-words text-3xl" style={{ color: r.tint }}>{r.label}</span>
                     <span aria-hidden="true" className="text-xl transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">{r.download ? "↓" : "↗"}</span>
                   </span>
                   <span className="break-all font-data text-sm text-dim">{r.value}</span>

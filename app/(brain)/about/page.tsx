@@ -28,13 +28,13 @@ export default function AboutPage() {
           ))}
           <div className="rise pt-4" style={{ animationDelay: "560ms" }}>
             <p className="eyebrow shadow-text mb-3 text-paper/85">Projects that show this</p>
-            <ul className="grid gap-3 sm:grid-cols-3">
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURED.map((i) => (
-                <li key={projects[i].id}>
-                  <Tilt className="glass h-full" style={tint(TINTS[i])}>
-                    <Link href={`/projects#${projects[i].id}`} className="group block h-full p-4">
-                      <span className="heading block text-xl" style={{ color: TINTS[i] }}>{projects[i].title}</span>
-                      <span className="mt-2 block text-sm text-paper/80">{projects[i].category}</span>
+                <li key={projects[i].id} className="min-w-0">
+                  <Tilt className="glass h-full min-w-0" style={tint(TINTS[i])}>
+                    <Link href={`/projects#${projects[i].id}`} className="group block h-full min-w-0 p-4">
+                      <span className="heading block min-w-0 break-words text-xl leading-tight" style={{ color: TINTS[i] }}>{projects[i].title}</span>
+                      <span className="mt-2 block min-w-0 break-words text-sm text-paper/80">{projects[i].category}</span>
                       <span aria-hidden="true" className="mt-3 inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
                     </Link>
                   </Tilt>
@@ -85,9 +85,9 @@ export default function AboutPage() {
             <li key={t.title}>
               <Reveal delay={i * 120}>
                 <Tilt className="glass p-6" style={tint(i ? TINTS[4] : TINTS[2])}>
-                  <p className="heading text-3xl" style={{ color: i ? TINTS[4] : TINTS[2] }}>{t.place}</p>
-                  <p className="mt-2">{t.title}</p>
-                  <p className="text-sm text-dim">{t.event}</p>
+                  <p className="heading min-w-0 break-words text-3xl" style={{ color: i ? TINTS[4] : TINTS[2] }}>{t.place}</p>
+                  <p className="mt-2 break-words">{t.title}</p>
+                  <p className="break-words text-sm text-dim">{t.event}</p>
                 </Tilt>
               </Reveal>
             </li>

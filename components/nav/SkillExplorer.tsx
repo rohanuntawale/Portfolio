@@ -32,7 +32,7 @@ export default function SkillExplorer() {
       <div className="grid gap-4 md:grid-cols-2">
         {skillGroups.map((g) => (
           <div key={g.id} className="glass p-5 md:p-6">
-            <h3 className="heading mb-4 text-2xl">{g.name}</h3>
+            <h3 className="heading mb-4 min-w-0 break-words text-2xl">{g.name}</h3>
             <ul className="flex flex-wrap gap-2">
               {g.skills.map((s) => {
                 const on = pick !== null && s.used.includes(pick);
@@ -40,7 +40,7 @@ export default function SkillExplorer() {
                 return (
                   <li
                     key={s.name}
-                    className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-all duration-300"
+                    className="flex max-w-full items-center gap-2 break-words rounded-full border px-3 py-1.5 text-sm transition-all duration-300"
                     style={{
                       borderColor: on ? color : "rgba(255,244,230,0.15)",
                       background: on ? `color-mix(in srgb, ${color} 22%, transparent)` : "rgba(255,244,230,0.04)",

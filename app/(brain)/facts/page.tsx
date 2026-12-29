@@ -30,7 +30,7 @@ export default function FactsPage() {
           <dl className="space-y-2">
             {skillGroups.map((g) => (
               <div key={g.id} className="grid gap-1 sm:grid-cols-[13rem_1fr]">
-                <dt className="font-semibold">{g.name}</dt>
+                <dt className="min-w-0 break-words font-semibold">{g.name}</dt>
                 <dd className="text-paper/80">{g.skills.map((s) => s.name).join(", ")}</dd>
               </div>
             ))}
@@ -42,7 +42,7 @@ export default function FactsPage() {
             {seasons.map((s) => (
               <li key={s.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                  <h3 className="font-semibold">{s.title}</h3>
+                  <h3 className="min-w-0 break-words font-semibold">{s.title}</h3>
                   <span className="font-data text-sm text-dim">{s.period}</span>
                 </div>
                 <p className="text-sm text-dim">
@@ -63,7 +63,7 @@ export default function FactsPage() {
           <ul className="space-y-5">
             {projects.map((p) => (
               <li key={p.id}>
-                <h3 className="font-semibold">
+                <h3 className="min-w-0 break-words font-semibold">
                   <span className="mr-2 font-data text-sm text-signal">{p.index}</span>
                   {p.title} <span className="font-normal text-dim">· {p.category}</span>
                 </h3>

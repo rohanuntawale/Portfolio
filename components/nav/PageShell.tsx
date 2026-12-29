@@ -42,7 +42,7 @@ export default function PageShell({
           <Link href={next.href} className="glass group flex items-center justify-between gap-4 p-5 md:p-6">
             <span>
               <span className="eyebrow block text-accent">Next</span>
-              <span className="heading mt-2 block text-3xl transition-colors duration-300 group-hover:text-signal md:text-4xl">{next.label}</span>
+              <span className="heading mt-2 block min-w-0 break-words text-3xl transition-colors duration-300 group-hover:text-signal md:text-4xl">{next.label}</span>
             </span>
             <span aria-hidden="true" className="text-2xl transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>

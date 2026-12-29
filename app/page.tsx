@@ -46,10 +46,10 @@ function Islands() {
       <section key={p.id} id={`island-${p.id}`} data-stop aria-labelledby={`t-${p.id}`} className={flat ? "relative" : "relative h-[150vh]"}>
         <div className={flat ? "flex justify-center px-4 py-4" : `sticky top-0 flex h-dvh items-end justify-center px-4 pb-6 pt-24 wide:items-center wide:px-12 ${left ? "wide:justify-start" : "wide:justify-end"}`}>
           <article className={`glass w-full max-w-md p-6 wide:p-8 ${p.id === "vannikawachh" ? "max-h-[58dvh] overflow-y-auto wide:max-h-[calc(100dvh-7rem)] wide:p-6" : ""}`}>
-            <p className="eyebrow" style={{ color: TINTS[i] }}>
+            <p className="eyebrow break-words" style={{ color: TINTS[i] }}>
               {p.index} / {String(projects.length).padStart(2, "0")} · {p.category}
             </p>
-            <h2 id={`t-${p.id}`} className="heading mt-3 text-4xl wide:text-5xl">{p.title}</h2>
+            <h2 id={`t-${p.id}`} className="heading mt-3 min-w-0 break-words text-4xl leading-tight wide:text-5xl">{p.title}</h2>
             <p className={`mt-4 text-lg leading-snug ${p.id === "vannikawachh" ? "hidden wide:block" : ""}`}>{p.tagline}</p>
             {p.id === "vannikawachh" ? (
               <Drone3D />
