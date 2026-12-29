@@ -37,6 +37,7 @@ export default function BrainGraph() {
     if (e.button !== 0) return;
     dragRef.current = { i, x: e.clientX, y: e.clientY, moved: false };
     suppressClick.current = false;
+    delete e.currentTarget.dataset.dragged;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
@@ -45,6 +46,7 @@ export default function BrainGraph() {
     if (!d.moved) {
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
       d.moved = true;
+      e.currentTarget.dataset.dragged = "1";
       world?.beginDrag(d.i, d.x, d.y);
       focusNode(d.i);
     }
@@ -60,6 +62,7 @@ export default function BrainGraph() {
   };
   const onKey = (i: number, e: React.KeyboardEvent) => {
     suppressClick.current = false;
+    delete (e.currentTarget as HTMLElement).dataset.dragged;
     const step = 0.5;
     const dirs: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
     const dir = dirs[e.key];
@@ -123,6 +126,7 @@ export default function BrainGraph() {
                     if (suppressClick.current) {
                       e.preventDefault();
                       suppressClick.current = false;
+                      delete e.currentTarget.dataset.dragged;
                     }
                   }}
                   onKeyDown={(e) => onKey(i, e)}

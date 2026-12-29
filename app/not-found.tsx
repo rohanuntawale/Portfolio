@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center px-5">
+    <main data-view="stars" className="shadow-text mx-auto flex min-h-dvh max-w-2xl flex-col justify-center px-5">
       <p className="font-data text-sm uppercase tracking-wider text-signal">Error 404</p>
       <h1 className="heading mt-3 text-6xl md:text-7xl">Lost in the clouds.</h1>
       <div aria-hidden="true" className="my-8 h-px w-32 bg-signal" />

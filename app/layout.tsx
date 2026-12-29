@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Manrope, Space_Mono } from "next/font/google";
 import { AskProvider } from "@/lib/ask-context";
 import AskBrain from "@/components/ask/AskBrain";
+import BrainNav from "@/components/nav/BrainNav";
+import PageTransition from "@/components/nav/PageTransition";
+import WorldProvider from "@/components/stage/WorldProvider";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
@@ -32,8 +35,11 @@ export default function RootLayout({
     <html lang="en" className={`${display.variable} ${manrope.variable} ${spaceMono.variable}`}>
       <body className="min-h-screen antialiased">
         <AskProvider>
-          {children}
-          <AskBrain />
+          <WorldProvider>
+            <PageTransition before={<BrainNav />} after={<AskBrain />}>
+              {children}
+            </PageTransition>
+          </WorldProvider>
         </AskProvider>
       </body>
     </html>

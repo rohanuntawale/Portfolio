@@ -4,38 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import BrainGraph from "@/components/graph/BrainGraph";
 import Drone3D from "@/components/drone/Drone3D";
-import WorldProvider, { useWorld } from "@/components/stage/WorldProvider";
-import { useAsk } from "@/lib/ask-context";
+import { useWorld } from "@/components/stage/WorldProvider";
 import { profile } from "@/data/profile";
-import { pages } from "@/data/graph";
-import { projects } from "@/data/projects";
-
-const TINTS = ["#ff7a59", "#5ee0c8", "#ffc857", "#b48cff", "#6fb7ff"];
-
-function Nav() {
-  const { openAsk } = useAsk();
-  const { progress } = useWorld();
-  return (
-    <header className="fixed inset-x-0 top-0 z-30">
-      <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 md:px-8">
-        <Link href="/" aria-label={`${profile.shortName}, home`} className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-signal bg-[linear-gradient(180deg,#2b2a6b,#ff8a5c)]">
-          <Image src="/portrait/rohan-face.webp" alt="" width={160} height={160} priority className="h-full w-full object-cover" />
-        </Link>
-        <nav aria-label="Sections" className="order-last flex w-full justify-between rounded-full bg-ink/70 p-1 text-[13px] sm:order-none sm:mx-auto sm:w-auto sm:gap-1 sm:px-2 sm:text-sm">
-          {pages.map((p) => (
-            <Link key={p.href} href={p.href} className="whitespace-nowrap rounded-full px-2 py-1 sm:px-2.5 text-paper/80 hover:bg-paper/10 hover:text-paper">
-              {p.label}
-            </Link>
-          ))}
-        </nav>
-        <button onClick={() => openAsk()} className="btn btn-sm ml-auto sm:ml-0" aria-label="Search or ask">
-          Search <kbd className="hidden font-data text-xs text-dim sm:inline">Ctrl K</kbd>
-        </button>
-      </div>
-      <div ref={progress} aria-hidden="true" style={{ transform: "scaleX(0)" }} className="h-0.5 origin-left bg-signal" />
-    </header>
-  );
-}
+import { projects, TINTS } from "@/data/projects";
 
 function Hero() {
   const { quality } = useWorld();
@@ -124,14 +95,11 @@ function Finale() {
 
 export default function Landing() {
   return (
-    <WorldProvider>
-      <Nav />
-      <main>
-        <Hero />
-        <Islands />
-        <BrainGraph />
-        <Finale />
-      </main>
-    </WorldProvider>
+    <main>
+      <Hero />
+      <Islands />
+      <BrainGraph />
+      <Finale />
+    </main>
   );
 }

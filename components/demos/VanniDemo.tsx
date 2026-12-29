@@ -24,7 +24,7 @@ export default function VanniDemo({ inView, reduced }: DemoProps) {
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid gap-5 @2xl:grid-cols-[1.1fr_1fr]">
       <div className="grid grid-cols-2 gap-2">
         <Image src="/projects/drone-hover.jpg" alt="The VanniKawachh prototype drone hovering outdoors" width={900} height={576} className="h-full w-full object-cover" />
         <Image src="/projects/drone-sky.jpg" alt="The prototype drone flying against a grey sky" width={900} height={630} className="h-full w-full object-cover" />

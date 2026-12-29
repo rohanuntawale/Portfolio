@@ -16,6 +16,9 @@ export interface Project {
   live?: string;
 }
 
+/** Accent colour for each project, matching its island in the 3D world. */
+export const TINTS = ["#ff7a59", "#5ee0c8", "#ffc857", "#b48cff", "#6fb7ff"];
+
 export const projects: Project[] = [
   {
     id: "vannikawachh",

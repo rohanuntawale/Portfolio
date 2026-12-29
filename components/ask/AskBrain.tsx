@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/components/nav/PageTransition";
 import { useAsk } from "@/lib/ask-context";
 import { ask, SUGGESTIONS, type Answer } from "@/lib/brain-kb";
 import { pages } from "@/data/graph";
@@ -34,7 +34,7 @@ export default function AskBrain() {
 
 function Menu() {
   const { seed, closeAsk } = useAsk();
-  const router = useRouter();
+  const navigate = useNavigate();
   const [q, setQ] = useState(seed ?? "");
   const [sel, setSel] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(() => (seed ? ask(seed) : null));
@@ -54,7 +54,7 @@ function Menu() {
       hint: t.hint,
       run: () => {
         closeAsk();
-        router.push(t.href);
+        navigate(t.href);
       },
     }));
     const asks = (term ? [q.trim()] : SUGGESTIONS).map((s) => ({
@@ -64,7 +64,7 @@ function Menu() {
       run: () => setAnswer(ask(s)),
     }));
     return term ? [...found, ...asks] : [...asks, ...found];
-  }, [q, closeAsk, router]);
+  }, [q, closeAsk, navigate]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -78,12 +78,12 @@ function Menu() {
   };
 
   return (
-    <div className="no-print fixed inset-0 z-[60] flex items-start justify-center bg-black/60 p-3 pt-[10vh]" onMouseDown={closeAsk}>
+    <div className="no-print fixed inset-0 z-[60] flex items-start justify-center ask-backdrop bg-black/60 p-3 pt-[10vh]" onMouseDown={closeAsk}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Search or ask"
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-hairline bg-raised"
+        className="ask-panel w-full max-w-xl overflow-hidden rounded-2xl border border-hairline bg-raised"
         onMouseDown={(e) => e.stopPropagation()}
       >
                 <div className="flex items-center border-b border-hairline">

@@ -3,15 +3,17 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { droneParts, type DronePartId } from "@/data/vannikawachh";
 import { projects } from "@/data/projects";
 import { clampToBounds, stepNodes, type StarEdge, type StarNode } from "@/lib/constellation";
-import { CONSTELLATION, FINALE, HERO, ISLANDS, sampleStop, stopAt, stops, type Vec3 } from "@/lib/journey";
+import { CONSTELLATION, FINALE, HERO, ISLANDS, sampleStop, sampleView, stopAt, stops, viewAt, type Vec3, type View } from "@/lib/journey";
 import { pixelRatioFor, type Quality } from "@/lib/quality";
 import { buildClouds, buildLanterns, buildSky, buildStars, buildTerrain, buildTrees, buildWater } from "./environment";
-import { buildBust } from "./bust";
+import { buildAvatar } from "./avatar";
 import { buildIsland, rock } from "./islands";
 import { ISLAND_COLORS } from "./palette";
 
 export interface WorldHooks {
   anchors: () => number[];
+  /** Views for the current inner page, or null on the landing page. */
+  views: () => View[] | null;
   nodeLabels: () => (HTMLElement | null)[];
   droneTime: { current: number };
   droneActive: { current: DronePartId };
@@ -45,6 +47,12 @@ export class World {
   private time = 0;
   private ratio: number;
   private f = 0;
+  private vf = 0;
+  private vTarget = 0;
+  private night = 0;
+  private shownCam: Vec3 = [0, 0, 0];
+  private shownLook: Vec3 = [0, 0, 0];
+  private flightFrom: { cam: Vec3; look: Vec3; night: number; f: number; t: number } | null = null;
   private target = 0;
   private cam: Vec3 = [0, 0, 0];
   private look: Vec3 = [0, 0, 0];
@@ -71,8 +79,7 @@ export class World {
   private hero = new THREE.Group();
   private heroRing: THREE.Mesh;
   private heroOrbit: THREE.Mesh;
-  private bust: ReturnType<typeof buildBust> | null = null;
-  private disposed = false;
+  private avatar: ReturnType<typeof buildAvatar>;
   private valley = new THREE.Group();
 
   nodes: StarNode[];
@@ -130,7 +137,7 @@ export class World {
     this.fill.position.set(20, 15, 60);
     s.add(this.sun, this.hemi, this.fill);
 
-    // Hero: the portrait standing on a floating plinth inside a ring.
+    // Hero: the avatar standing on a floating plinth inside a ring.
     this.hero.position.set(...HERO);
     s.add(this.hero);
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2, 0.35, 9), new THREE.MeshLambertMaterial({ color: 0x4c9a72, flatShading: true }));
@@ -166,19 +173,9 @@ export class World {
     orbit.position.set(0, 0.3, -1.65);
     this.hero.add(orbit);
     this.heroOrbit = orbit;
-    const loader = new THREE.ImageLoader();
-    Promise.all([loader.loadAsync("/portrait/rohan.webp"), loader.loadAsync("/portrait/rohan-depth.png")]).then(([photo, depth]) => {
-      if (this.disposed) return;
-      this.bust = buildBust(photo, depth, 4.1, low);
-      this.bust.group.position.y = -1.83;
-      this.hero.add(this.bust.group);
-      const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
-      shadow.rotation.x = -Math.PI / 2;
-      shadow.scale.set(1, 0.45, 1);
-      shadow.position.y = 0.01;
-      this.bust.group.add(shadow);
-      this.invalidate();
-    });
+    this.avatar = buildAvatar(4.1, low);
+    this.avatar.group.position.y = -1.83;
+    this.hero.add(this.avatar.group);
 
     this.islands = projects.map((p, i) => {
       const isl = buildIsland(p.id, i, ISLANDS[i], low);
@@ -217,6 +214,7 @@ export class World {
       }
     };
     for (const isl of this.islands) isl.group.traverse(reflect);
+    this.avatar.group.traverse(reflect);
     // Finale: a great ringed planet.
     this.finale.position.set(...FINALE);
     s.add(this.finale);
@@ -251,7 +249,7 @@ export class World {
     this.finale.add(ring2);
 
     this.resize();
-    this.f = this.target = stopAt(window.scrollY, hooks.anchors());
+    this.snap();
     window.addEventListener("resize", this.resize);
     window.addEventListener("scroll", this.onScroll, { passive: true });
     window.addEventListener("pointermove", this.onPointer, { passive: true });
@@ -284,7 +282,34 @@ export class World {
     this.invalidate();
   };
 
+  private snap() {
+    if (this.hooks.views()) {
+      this.vf = this.vTarget = viewAt(window.scrollY, this.hooks.anchors());
+    } else {
+      this.f = this.target = stopAt(window.scrollY, this.hooks.anchors());
+    }
+  }
+
+  /** Flies from the current camera to wherever the new page looks. */
+  travel() {
+    this.active = -1;
+    this.dragged = -1;
+    this.paintNodes();
+    this.flightFrom = this.still || !this.drawn ? null : { cam: [...this.shownCam], look: [...this.shownLook], night: this.night, f: this.sceneAt, t: 0 };
+    this.snap();
+    this.resize();
+    this.onScroll();
+  }
+
   private onScroll = () => {
+    if (this.hooks.views()) {
+      this.vTarget = viewAt(window.scrollY, this.hooks.anchors());
+      if (this.still) {
+        this.vf = Math.round(this.vTarget);
+        this.invalidate();
+      }
+      return;
+    }
     this.target = stopAt(window.scrollY, this.hooks.anchors());
     if (this.still) {
       this.f = Math.round(this.target);
@@ -308,6 +333,7 @@ export class World {
 
   setStill(still: boolean) {
     this.still = still;
+    this.flightFrom = null;
     this.stop();
     this.onScroll();
     this.start();
@@ -330,15 +356,38 @@ export class World {
     this.time += dt;
     const t = this.time;
 
-    if (!this.still) this.f += (this.target - this.f) * (1 - Math.exp(-Math.min(0.25, raw / 1000) * 5));
-    const night = sampleStop(this.f, this.cam, this.look);
-    this.hooks.onStop(this.f);
+    const ease = 1 - Math.exp(-Math.min(0.25, raw / 1000) * 5);
+    const views = this.hooks.views();
+    let night: number;
+    if (views) {
+      if (!this.still) this.vf += (this.vTarget - this.vf) * ease;
+      const v = sampleView(views, this.vf, this.cam, this.look);
+      night = v.night;
+      this.f = v.scene;
+    } else {
+      if (!this.still) this.f += (this.target - this.f) * ease;
+      night = sampleStop(this.f, this.cam, this.look);
+      this.hooks.onStop(this.f);
+    }
 
     this.sway.lerp(this.pointer, 1 - Math.exp(-dt * 3));
     const c = this.camera;
     let [cx, cy, cz] = this.cam;
     let [lx, ly, lz] = this.look;
-    if (this.portraitView) {
+    if (views && this.portraitView) {
+      // Centre the subject in the upper half on narrow screens.
+      const i = Math.min(views.length - 1, Math.floor(this.vf));
+      const j = Math.min(views.length - 1, i + 1);
+      const u = this.vf - i;
+      const A = this.phoneView(views[i]);
+      const B = this.phoneView(views[j]);
+      cx = THREE.MathUtils.lerp(A[0], B[0], u);
+      cy = THREE.MathUtils.lerp(A[1], B[1], u);
+      cz = THREE.MathUtils.lerp(A[2], B[2], u);
+      lx = THREE.MathUtils.lerp(A[3], B[3], u);
+      ly = THREE.MathUtils.lerp(A[4], B[4], u);
+      lz = THREE.MathUtils.lerp(A[5], B[5], u);
+    } else if (this.portraitView) {
       // Blend between phone framings that centre each subject in the upper half.
       const i = Math.min(stops.length - 1, Math.floor(this.f));
       const j = Math.min(stops.length - 1, i + 1);
@@ -352,8 +401,33 @@ export class World {
       ly = THREE.MathUtils.lerp(A[4], B[4], u);
       lz = THREE.MathUtils.lerp(A[5], B[5], u);
     }
+    const from = this.flightFrom;
+    if (from) {
+      from.t = Math.min(1, from.t + Math.min(0.1, raw / 1000) / 1.3);
+      const k = from.t < 0.5 ? 4 * from.t ** 3 : 1 - (-2 * from.t + 2) ** 3 / 2;
+      const L = THREE.MathUtils.lerp;
+      cx = L(from.cam[0], cx, k);
+      cy = L(from.cam[1], cy, k) + Math.sin(k * Math.PI) * 6;
+      cz = L(from.cam[2], cz, k);
+      lx = L(from.look[0], lx, k);
+      ly = L(from.look[1], ly, k);
+      lz = L(from.look[2], lz, k);
+      night = L(from.night, night, k);
+      const scene = L(from.f, this.f, k);
+      if (from.t >= 1) this.flightFrom = null;
+      this.sceneAt = scene;
+    } else this.sceneAt = this.f;
+    this.shownCam[0] = cx;
+    this.shownCam[1] = cy;
+    this.shownCam[2] = cz;
+    this.shownLook[0] = lx;
+    this.shownLook[1] = ly;
+    this.shownLook[2] = lz;
+    this.night = night;
+    this.drawn = true;
+    const f = this.sceneAt;
     // Hold the camera steady at the drone.
-    const calm = THREE.MathUtils.smoothstep(Math.abs(this.f - DRONE_STOP), 0.2, 0.8);
+    const calm = views ? 1 : THREE.MathUtils.smoothstep(Math.abs(this.f - DRONE_STOP), 0.2, 0.8);
     c.position.set(cx + this.sway.x * 0.6 * calm, cy - this.sway.y * 0.3 * calm, cz);
     c.lookAt(lx, ly, lz);
     c.updateMatrixWorld();
@@ -380,7 +454,7 @@ export class World {
     this.fill.color.lerpColors(SUN_DUSK, SUN_NIGHT, night);
     this.fill.intensity = 0.9 - night * 0.3;
     // Open space around the Autopilot stop.
-    const space = 1 - THREE.MathUtils.smoothstep(Math.abs(this.f - SPACE_STOP), 0.25, 0.75);
+    const space = 1 - THREE.MathUtils.smoothstep(Math.abs(f - SPACE_STOP), 0.25, 0.75);
     if (space > 0) {
       u.uTop.value.lerp(SPACE, space);
       u.uHorizon.value.lerp(SPACE, space);
@@ -400,9 +474,10 @@ export class World {
     this.clouds.visible = cm.opacity > 0.01;
 
     this.lanterns.update(t, c.position);
+    this.hero.visible = !views;
     this.hero.position.y = HERO[1] + Math.sin(t * 0.9) * 0.15;
     this.hero.rotation.y = -0.25 + this.sway.x * 0.15;
-    if (this.bust) this.bust.group.rotation.y = Math.sin(t * 0.5 + 0.8) * 0.38 + this.sway.x * 0.2;
+    if (this.hero.visible) this.avatar.update(t, dt, this.pointer, this.still);
     this.heroRing.rotation.z = t * 0.2;
     this.heroOrbit.rotation.z = t * 0.25;
     this.islands.forEach((isl, i) => {
@@ -411,9 +486,9 @@ export class World {
         isl.group.scale.setScalar(Math.max(0.001, space));
       } else isl.group.visible = space < 0.98 && isl.group.position.z < c.position.z + 10 && c.position.z - isl.group.position.z < 200;
       // Only animate islands near the camera.
-      if (isl.group.visible && (Math.abs(this.f - (i + 1)) < 2.5 || this.still)) isl.update(t);
+      if (isl.group.visible && (Math.abs(f - (i + 1)) < 2.5 || this.still)) isl.update(t);
     });
-    const rise = THREE.MathUtils.smoothstep(this.f, SKILLS_STOP + 0.1, SKILLS_STOP + 0.9);
+    const rise = THREE.MathUtils.smoothstep(f, SKILLS_STOP + 0.1, SKILLS_STOP + 0.9);
     this.finale.visible = rise > 0;
     this.finale.position.y = FINALE[1] - (1 - rise) * 60;
     this.finale.rotation.y = t * 0.05;
@@ -429,6 +504,21 @@ export class World {
       this.raf = requestAnimationFrame(this.frame);
     } else if (this.moving && this.constellation.visible) this.invalidate();
   };
+
+  private sceneAt = 0;
+  private drawn = false;
+  private phoneViews = new Map<string, number[]>();
+  private phoneView(v: View): number[] {
+    const hit = this.phoneViews.get(v.id);
+    if (hit) return hit;
+    let out: number[];
+    if (v.id.startsWith("island-")) out = this.phone(v.scene);
+    else if (v.id === "stars") out = this.phone(SKILLS_STOP);
+    else if (v.id === "planet") out = this.phone(stops.length - 1);
+    else out = [...v.camera, v.camera[0] * 0.3, v.look[1], v.look[2]];
+    this.phoneViews.set(v.id, out);
+    return out;
+  }
 
   private phoneCache: number[][] = [];
   private phone(i: number): number[] {
@@ -493,7 +583,7 @@ export class World {
   }
 
   private updateNodes(dt: number) {
-    const fade = 1 - THREE.MathUtils.smoothstep(Math.abs(this.f - SKILLS_STOP), 0.2, 0.7);
+    const fade = 1 - THREE.MathUtils.smoothstep(Math.abs(this.sceneAt - SKILLS_STOP), 0.2, 0.7);
     this.constellation.visible = fade > 0.01;
     if (!this.constellation.visible) return;
     this.fade = fade;
@@ -557,7 +647,7 @@ export class World {
     h.droneTime.current += dt;
     const t = h.droneTime.current;
     this.flight.fly(t, dt, this.still);
-    this.flight.drone.highlight(Math.abs(this.f - DRONE_STOP) < 0.5 ? h.droneActive.current : null);
+    this.flight.drone.highlight(!h.views() && Math.abs(this.f - DRONE_STOP) < 0.5 ? h.droneActive.current : null);
     this.sinceUi += dt;
     if (this.sinceUi > 0.25) {
       this.sinceUi = 0;
@@ -572,7 +662,8 @@ export class World {
   }
 
   private syncLabels() {
-    const showNodes = Math.abs(this.f - SKILLS_STOP) < 0.25;
+    const home = !this.hooks.views() && !this.flightFrom;
+    const showNodes = home && Math.abs(this.f - SKILLS_STOP) < 0.25;
     const labels = this.hooks.nodeLabels();
     for (let i = 0; i < labels.length; i++) {
       const l = labels[i];
@@ -585,7 +676,7 @@ export class World {
       const y = Math.max(4, Math.min(this.h - lh - 4, (-this.v3.y * 0.5 + 0.5) * this.h + 14));
       this.place(l, x, y, showNodes);
     }
-    const showDrone = Math.abs(this.f - DRONE_STOP) < 0.2;
+    const showDrone = home && Math.abs(this.f - DRONE_STOP) < 0.2;
     const markers = this.hooks.droneMarkers();
     for (const p of droneParts) {
       const el = markers[p.id];
@@ -604,9 +695,7 @@ export class World {
   }
 
   dispose() {
-    this.disposed = true;
     this.stop();
-    this.bust?.texture.dispose();
     window.removeEventListener("resize", this.resize);
     window.removeEventListener("scroll", this.onScroll);
     window.removeEventListener("pointermove", this.onPointer);

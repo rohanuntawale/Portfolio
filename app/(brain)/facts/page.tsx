@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function FactsPage() {
   return (
-    <PageShell href="/facts" title={profile.shortName} intro={`${profile.role} · ${profile.base}`}>
-      <div className="print-sheet panel max-w-4xl p-5 md:p-8">
+    <PageShell href="/facts" title={profile.shortName} intro={`${profile.role} · ${profile.base}`} view="night" kicker="Resume" compact>
+      <div className="print-sheet glass rise max-w-4xl p-5 md:p-10" style={{ animationDelay: "220ms" }}>
         <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>
           <a href={profile.github} className="link">GitHub</a>

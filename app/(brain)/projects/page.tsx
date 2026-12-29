@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import PageShell from "@/components/nav/PageShell";
+import { Reveal, Tilt } from "@/components/nav/Motion";
 import ProjectDemo from "@/components/demos/ProjectDemo";
-import { otherBuilds, projects, type Project, type ProjectId } from "@/data/projects";
+import { otherBuilds, projects, TINTS } from "@/data/projects";
 import { profile } from "@/data/profile";
 
 export const metadata: Metadata = { title: "Projects" };
 
-/** Each case study gets its own arrangement. */
-const LAYOUT: Record<ProjectId, "wide" | "left" | "right"> = {
-  vannikawachh: "wide",
-  "qwen-gate": "right",
-  speaktwin: "left",
-  secondbrain: "wide",
-  autopilot: "right",
-};
+const tint = (i: number) => ({ "--tint": TINTS[i] }) as CSSProperties;
 
 function Links({ href, live }: { href?: string; live?: string }) {
   if (!href && !live) return <p className="text-sm text-dim">Code is not public.</p>;
@@ -33,103 +28,93 @@ function Links({ href, live }: { href?: string; live?: string }) {
   );
 }
 
-function Writeup({ p, split = false }: { p: Project; split?: boolean }) {
-  return (
-    <div className={split ? "grid gap-8 lg:grid-cols-[1.4fr_1fr]" : "space-y-6"}>
-      <div className="space-y-6">
-      <div>
-        <h3 className="mb-1.5 font-data text-xs uppercase tracking-wider text-signal">Problem</h3>
-        <p className="text-lg leading-snug">{p.problem}</p>
-      </div>
-      <div>
-        <h3 className="mb-2 font-data text-xs uppercase tracking-wider text-signal">What was built</h3>
-        <div className="space-y-3 leading-relaxed text-paper/80">
-          {p.description.map((d) => (
-            <p key={d}>{d}</p>
-          ))}
-        </div>
-      </div>
-      </div>
-      <div className="space-y-6">
-      <ul className="space-y-1.5 text-sm text-paper/85">
-        {p.highlights.map((h) => (
-          <li key={h} className="flex gap-2.5">
-            <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 bg-signal" />
-            {h}
-          </li>
-        ))}
-      </ul>
-      <p className="border-t border-hairline pt-3 font-data text-[13px] text-dim">{p.stack.join(" / ")}</p>
-      <Links href={p.href} live={p.live} />
-      </div>
-    </div>
-  );
-}
-
 export default function ProjectsPage() {
   return (
-    <PageShell href="/projects" title="Projects" intro="Five things I've built. Each one has a small demo you can try.">
-      <div className="panel mb-16 overflow-hidden">
-            <ol>
-        {projects.map((p) => (
-          <li key={p.id} className="border-b border-hairline last:border-b-0">
-            <a href={`#${p.id}`} className="group grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 px-3 py-3 hover:bg-ink md:grid-cols-[3rem_12rem_1fr_auto]">
-              <span className="font-data text-sm text-signal">{p.index}</span>
-              <span className="heading text-xl group-hover:text-signal">{p.title}</span>
-              <span className="col-start-2 text-sm text-dim md:col-start-auto">{p.tagline}</span>
-              <span className="hidden font-data text-xs text-dim md:block">{p.category}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      </div>
-
-      <div className="space-y-24">
-        {projects.map((p) => {
-          const layout = LAYOUT[p.id];
-          return (
-            <article key={p.id} id={p.id} className="scroll-mt-28">
-              <header className="mb-6 flex items-end gap-4">
-                <span className="heading text-5xl text-signal md:text-6xl">{p.index}</span>
-                <div>
-                  <h2 className="heading text-4xl md:text-5xl">{p.title}</h2>
-                  <p className="mt-1.5 text-dim">{p.category}</p>
-                </div>
+    <PageShell
+      href="/projects"
+      title="Projects"
+      view="valley"
+      kicker="Five islands"
+      intro="Five things I've built. Each one has a small demo you can try."
+      aside={
+        <ol className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          {projects.map((p, i) => (
+            <li key={p.id} className={i === projects.length - 1 ? "col-span-2 md:col-span-1" : ""}>
+              <Tilt className="glass h-full" style={tint(i)}>
+                <a href={`#${p.id}`} className="group flex h-full flex-col p-4">
+                  <span className="font-data text-xs" style={{ color: TINTS[i] }}>{p.index}</span>
+                  <span className="heading mt-3 text-xl md:text-2xl">{p.title}</span>
+                  <span className="mt-2 text-xs text-dim">{p.category}</span>
+                  <span aria-hidden="true" className="mt-auto pt-4 text-sm transition-transform duration-300 group-hover:translate-y-1" style={{ color: TINTS[i] }}>↓</span>
+                </a>
+              </Tilt>
+            </li>
+          ))}
+        </ol>
+      }
+    >
+      <div className="mt-16 space-y-28 md:mt-56 md:space-y-40">
+        {projects.map((p, i) => (
+          <article key={p.id} id={p.id} data-view={`island-${i}`} className="scroll-mt-28 pt-[38dvh] wide:w-[58%] wide:pt-0" style={tint(i)}>
+            <Reveal>
+              <header className="shadow-text mb-8">
+                <p className="eyebrow tag" style={{ color: TINTS[i] }}>{p.index} / {String(projects.length).padStart(2, "0")} · {p.category}</p>
+                <h2 className="heading mt-3 text-5xl md:text-7xl">{p.title}</h2>
+                <p className="mt-4 text-xl leading-snug">{p.tagline}</p>
               </header>
-              <div aria-hidden="true" className="mb-8 h-px bg-hairline" />
-              {layout === "wide" ? (
-                <div className="space-y-8">
-                  <ProjectDemo id={p.id} index={p.index} />
-                  <Writeup p={p} split />
+            </Reveal>
+            <Reveal delay={80}>
+            <div className="glass space-y-8 p-5 md:p-8">
+              <div>
+                <h3 className="eyebrow mb-2" style={{ color: TINTS[i] }}>Problem</h3>
+                <p className="text-lg leading-snug">{p.problem}</p>
+              </div>
+              <ProjectDemo id={p.id} index={p.index} />
+              <div>
+                <h3 className="eyebrow mb-3" style={{ color: TINTS[i] }}>What was built</h3>
+                <div className="space-y-3 leading-relaxed text-paper/85">
+                  {p.description.map((d) => (
+                    <p key={d}>{d}</p>
+                  ))}
                 </div>
-              ) : (
-                <div className="grid items-start gap-8 lg:grid-cols-2">
-                  <div className={layout === "right" ? "lg:order-2 lg:sticky lg:top-20" : "lg:sticky lg:top-20"}>
-                    <ProjectDemo id={p.id} index={p.index} />
-                  </div>
-                  <Writeup p={p} />
-                </div>
-              )}
-            </article>
-          );
-        })}
+              </div>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {p.highlights.map((h) => (
+                  <li key={h} className="rounded-xl border border-paper/10 bg-paper/5 p-3 text-sm leading-snug text-paper/90">
+                    <span aria-hidden="true" className="mb-2 block h-1 w-6 rounded-full" style={{ background: TINTS[i] }} />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+              <ul className="flex flex-wrap gap-1.5" aria-label="Stack">
+                {p.stack.map((s) => <li key={s} className="chip">{s}</li>)}
+              </ul>
+              <Links href={p.href} live={p.live} />
+            </div>
+            </Reveal>
+          </article>
+        ))}
       </div>
 
-      <section className="mt-24" aria-labelledby="other-builds">
-        <h2 id="other-builds" className="heading mb-6 text-4xl">Other builds</h2>
-        <ul className="border-t border-hairline">
-          {otherBuilds.map((b) => (
-            <li key={b.title} className="grid gap-2 border-b border-hairline py-4 md:grid-cols-[12rem_1fr_auto] md:items-center md:gap-6">
-              <h3 className="font-semibold">{b.title}</h3>
-              <div>
-                <p className="text-paper/80">{b.summary}</p>
-                <p className="mt-1 font-data text-xs text-dim">{b.stack}</p>
-              </div>
-              <Links href={b.href} live={b.live} />
+      <section data-view="stars" className="mt-32" aria-labelledby="other-builds">
+        <Reveal>
+          <h2 id="other-builds" className="heading shadow-text mb-8 text-5xl md:text-6xl">Other builds</h2>
+        </Reveal>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {otherBuilds.map((b, i) => (
+            <li key={b.title}>
+              <Reveal delay={i * 100} className="h-full">
+                <Tilt className="glass flex h-full flex-col gap-3 p-6" style={tint(i + 1)}>
+                  <h3 className="heading text-2xl">{b.title}</h3>
+                  <p className="text-paper/85">{b.summary}</p>
+                  <p className="font-data text-xs text-dim">{b.stack}</p>
+                  <div className="mt-auto pt-2"><Links href={b.href} live={b.live} /></div>
+                </Tilt>
+              </Reveal>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-dim">
+        <p className="mt-6 text-paper/80">
           Everything else is on{" "}
           <a href={profile.github} target="_blank" rel="noopener noreferrer" className="link">
             GitHub

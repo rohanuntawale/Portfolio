@@ -209,10 +209,25 @@ test("3D rendering caps pixel ratio and loads lazily", () => {
   }
 });
 
-test("every project has its own 3D scene and the portrait has a depth map", () => {
+test("every project has its own 3D scene and the hero is an avatar", () => {
   for (const p of projects) {
     assert.ok(readFileSync(path.join(root, `components/stage/sculptures/${p.id}.ts`), "utf8").includes("Sculpture"), p.id);
   }
-  assert.ok(readFileSync(path.join(root, "public/portrait/rohan-depth.png")).length > 0);
+  assert.match(readFileSync(path.join(root, "components/stage/world.ts"), "utf8"), /buildAvatar\(/);
   assert.ok(journey.stops.some((s) => s.id === "island-4"));
+});
+
+test("every inner page names a camera view that exists", () => {
+  for (const page of ["projects", "about", "journey", "contact", "facts"]) {
+    const src = readFileSync(path.join(root, `app/(brain)/${page}/page.tsx`), "utf8");
+    const named = [...src.matchAll(/(?:view|data-view)="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(named.length > 0, page);
+    for (const v of named) assert.ok(journey.views[v], `${page}: ${v}`);
+  }
+  projects.forEach((_, i) => assert.ok(journey.views[`island-${i}`]));
+  const anchors = [0, 1000, 2000];
+  assert.equal(journey.viewAt(0, anchors), 0);
+  assert.equal(journey.viewAt(400, anchors), 0);
+  assert.ok(Math.abs(journey.viewAt(750, anchors) - 0.5) < 1e-9);
+  assert.equal(journey.viewAt(5000, anchors), 2);
 });

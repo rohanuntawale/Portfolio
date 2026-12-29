@@ -30,7 +30,7 @@ export default function BrainDemo() {
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid gap-5 @2xl:grid-cols-2">
       <div>
         <form
           className="flex gap-2"
