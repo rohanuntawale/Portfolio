@@ -137,7 +137,7 @@ export class World {
     this.fill.position.set(20, 15, 60);
     s.add(this.sun, this.hemi, this.fill);
 
-    // Hero: the avatar standing on a floating plinth inside a ring.
+    // Hero: a waist-up bust on a floating plinth inside a ring.
     this.hero.position.set(...HERO);
     s.add(this.hero);
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2, 0.35, 9), new THREE.MeshLambertMaterial({ color: 0x4c9a72, flatShading: true }));
@@ -173,7 +173,7 @@ export class World {
     orbit.position.set(0, 0.3, -1.65);
     this.hero.add(orbit);
     this.heroOrbit = orbit;
-    this.avatar = buildAvatar(4.1, low);
+    this.avatar = buildAvatar(4.05, low);
     this.avatar.group.position.y = -1.83;
     this.hero.add(this.avatar.group);
 
