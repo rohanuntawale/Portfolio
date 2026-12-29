@@ -135,13 +135,13 @@ export function autopilot(color: number, low: boolean): Sculpture {
   const SPAN = 110;
   const NEAR = 34;
   const kinds = [0, 1, 2].map((k) => {
-    const n = low ? 12 : 24;
+    const n = low ? 4 : 8;
     const mesh = new THREE.InstancedMesh(asteroidGeo(k * 13 + 1, low ? 2 : 4), rockMat, n);
     mesh.frustumCulled = false;
     g.add(mesh);
     const rocks = Array.from({ length: n }, () => {
       const a = rand() * Math.PI * 2;
-      const r = 5.5 + Math.pow(rand(), 0.8) * 16;
+      const r = 7.5 + Math.pow(rand(), 0.8) * 16;
       return {
         x: Math.cos(a) * r,
         y: Math.sin(a) * r * 0.7,
@@ -154,12 +154,12 @@ export function autopilot(color: number, low: boolean): Sculpture {
   });
 
   // A few nearer rocks so a pass can fill the edge of the frame and leave it.
-  const closeMesh = new THREE.InstancedMesh(asteroidGeo(77, low ? 2 : 4), rockMat, low ? 4 : 7);
+  const closeMesh = new THREE.InstancedMesh(asteroidGeo(77, low ? 2 : 4), rockMat, 2);
   closeMesh.frustumCulled = false;
   g.add(closeMesh);
   const closeRocks = Array.from({ length: closeMesh.count }, () => {
     const a = rand() * Math.PI * 2;
-    const r = 3.4 + rand() * 2.4;
+    const r = 4.2 + rand() * 2.2;
     return {
       x: Math.cos(a) * r,
       y: Math.sin(a) * r * 0.62,
@@ -170,10 +170,10 @@ export function autopilot(color: number, low: boolean): Sculpture {
   });
 
   // Obstacles on the flight line that the ship steers around.
-  const blockers = Array.from({ length: 4 }, (_, i) => {
+  const blockers = Array.from({ length: 3 }, (_, i) => {
     const mesh = part(g, asteroidGeo(100 + i, low ? 2 : 4), rockMat);
     mesh.scale.setScalar(1.55);
-    return { mesh, x: (i % 2 ? 1 : -1) * 1.4, y: (rand() - 0.5) * 1.2, z: (i / 4) * SPAN };
+    return { mesh, x: (i % 2 ? 1 : -1) * 1.4, y: (rand() - 0.5) * 1.2, z: (i / 3) * SPAN };
   });
 
   // Star streaks rushing past.
