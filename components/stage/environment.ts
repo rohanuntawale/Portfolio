@@ -157,12 +157,47 @@ export function buildStars(low: boolean) {
   return pts;
 }
 
+function mergeParts(parts: THREE.BufferGeometry[]) {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  for (const part of parts) {
+    const flat = part.index ? part.toNonIndexed() : part;
+    const pos = flat.getAttribute("position");
+    const nor = flat.getAttribute("normal");
+    for (let i = 0; i < pos.count; i++) {
+      positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      normals.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+    }
+    if (flat !== part) flat.dispose();
+    part.dispose();
+  }
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  merged.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  return merged;
+}
+
+function foliageGeometry() {
+  const tiers = [
+    new THREE.ConeGeometry(1.05, 1.55, 7),
+    new THREE.ConeGeometry(0.78, 1.35, 7),
+    new THREE.ConeGeometry(0.48, 1.15, 7),
+  ];
+  tiers[0].translate(0, 1.55, 0);
+  tiers[1].translate(0, 2.35, 0);
+  tiers[2].translate(0, 3.15, 0);
+  return mergeParts(tiers);
+}
+
 export function buildTrees(low: boolean) {
   const rand = seeded(11);
   const count = low ? 250 : 700;
-  const geo = new THREE.ConeGeometry(0.9, 3.2, 6);
-  geo.translate(0, 1.6, 0);
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ flatShading: true }), count);
+  const trunkGeo = new THREE.CylinderGeometry(0.11, 0.18, 1.15, 6);
+  trunkGeo.translate(0, 0.55, 0);
+  const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({ color: 0x6a4632, flatShading: true }), count);
+  const foliage = new THREE.InstancedMesh(foliageGeometry(), new THREE.MeshLambertMaterial({ flatShading: true }), count);
+  const group = new THREE.Group();
+  group.add(trunks, foliage);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const p = new THREE.Vector3();
@@ -175,13 +210,18 @@ export function buildTrees(low: boolean) {
     const z = 50 - rand() * (LENGTH - 20);
     const y = terrainHeight(x, z);
     if (y < WATER + 1 || y > 14) continue;
-    const k = 0.7 + rand() * 1.1;
-    mesh.setMatrixAt(i, m.compose(p.set(x, y - 0.2, z), q, s.set(k, k * (0.9 + rand() * 0.5), k)));
-    mesh.setColorAt(i, c.setHSL(0.36 + rand() * 0.08, 0.4, 0.22 + rand() * 0.1));
+    const k = 0.72 + rand() * 1.15;
+    const lean = (rand() - 0.5) * 0.12;
+    q.setFromEuler(new THREE.Euler(lean, rand() * Math.PI, lean * 0.6));
+    const matrix = m.compose(p.set(x, y - 0.15, z), q, s.set(k, k * (0.85 + rand() * 0.55), k));
+    trunks.setMatrixAt(i, matrix);
+    foliage.setMatrixAt(i, matrix);
+    foliage.setColorAt(i, c.setHSL(0.34 + rand() * 0.1, 0.42, 0.2 + rand() * 0.12));
     i++;
   }
-  mesh.count = i;
-  return mesh;
+  trunks.count = i;
+  foliage.count = i;
+  return group;
 }
 
 export function buildClouds(low: boolean) {

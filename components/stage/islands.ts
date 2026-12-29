@@ -8,6 +8,26 @@ import { secondbrain } from "./sculptures/secondbrain";
 import { speaktwin } from "./sculptures/speaktwin";
 import { vannikawachh } from "./sculptures/vannikawachh";
 
+function mergeIslandTree(parts: THREE.BufferGeometry[]) {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  for (const part of parts) {
+    const flat = part.index ? part.toNonIndexed() : part;
+    const pos = flat.getAttribute("position");
+    const nor = flat.getAttribute("normal");
+    for (let i = 0; i < pos.count; i++) {
+      positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      normals.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+    }
+    if (flat !== part) flat.dispose();
+    part.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  return geo;
+}
+
 export function rock(seed: number, r: number) {
   const geo = new THREE.ConeGeometry(r, r * 1.6, 9, 3);
   geo.rotateX(Math.PI);
@@ -67,8 +87,13 @@ export function buildIsland(id: ProjectId, index: number, at: [number, number, n
   group.add(rim);
 
   const rand = seeded(index + 1);
-  const treeGeo = new THREE.ConeGeometry(0.3, 0.9, 6);
-  treeGeo.translate(0, 0.45, 0);
+  const trunk = new THREE.CylinderGeometry(0.05, 0.07, 0.38, 5);
+  trunk.translate(0, 0.19, 0);
+  const crown = new THREE.ConeGeometry(0.28, 0.62, 6);
+  crown.translate(0, 0.62, 0);
+  const tip = new THREE.ConeGeometry(0.18, 0.42, 6);
+  tip.translate(0, 0.95, 0);
+  const treeGeo = mergeIslandTree([trunk, crown, tip]);
   const trees = new THREE.InstancedMesh(treeGeo, matte(0x2f6e55), low ? 4 : 7);
   const m = new THREE.Matrix4();
   // Face the sculpture toward the camera that visits this island.

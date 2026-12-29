@@ -45,20 +45,10 @@ function faceTexture(low: boolean) {
   g.fillRect(0, 0, 1024, 512);
   const cx = 256;
 
-  // Beard along the jaw.
-  g.fillStyle = "rgba(40,26,20,0.55)";
+  // Soft jaw shadow so the 3D beard sits on the face.
+  g.fillStyle = "rgba(70,42,30,0.28)";
   g.beginPath();
-  g.moveTo(cx - 150, 250);
-  g.quadraticCurveTo(cx - 120, 330, cx - 50, 330);
-  g.quadraticCurveTo(cx, 345, cx + 50, 330);
-  g.quadraticCurveTo(cx + 120, 330, cx + 150, 250);
-  g.lineTo(cx + 160, 512);
-  g.lineTo(cx - 160, 512);
-  g.closePath();
-  g.fill();
-  g.fillStyle = "rgba(30,20,16,0.5)";
-  g.beginPath();
-  g.ellipse(cx, 420, 90, 40, 0, 0, Math.PI * 2);
+  g.ellipse(cx, 360, 120, 70, 0, 0, Math.PI * 2);
   g.fill();
 
   // Moustache.
@@ -122,7 +112,7 @@ export function buildAvatar(height: number, low: boolean) {
   const shirt = soft(SHIRT, 0.8);
   const pants = soft(PANTS, 0.8);
   const shoe = soft(0x1a1a24, 0.4);
-  const frame = soft(0x111118, 0.3);
+  const frame = new THREE.MeshBasicMaterial({ color: 0x1a1a22 });
   const white = soft(0xffffff, 0.3);
   const pupil = soft(0x1a100c, 0.2);
 
@@ -191,18 +181,20 @@ export function buildAvatar(height: number, low: boolean) {
   });
   ball(skull, 0.07, skin, ...onFace(0, -0.07, 0.0), [1, 0.9, 0.9], seg);
 
-  // Glasses.
-  const glasses = joint(skull, 0, 0.065, R * 0.95 + 0.06);
+  // Glasses: thin dark rims, close to the face.
+  const glasses = joint(skull, 0, 0.05, R * 0.92);
   for (const s of [-1, 1]) {
-    const rim = part(glasses, new THREE.TorusGeometry(0.15, 0.014, 8, 32), frame, s * 0.2, 0, -0.03);
-    rim.scale.y = 0.85;
-    rim.rotation.y = s * 0.18;
-    const lens = part(glasses, new THREE.CircleGeometry(0.15, 32), new THREE.MeshStandardMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.12, roughness: 0.1, depthWrite: false }), s * 0.2, 0, -0.03);
-    lens.scale.y = 0.85;
-    lens.rotation.y = s * 0.18;
-    part(glasses, new THREE.BoxGeometry(0.02, 0.02, 0.55), frame, s * 0.44, 0.02, -0.3).rotation.y = -s * 0.3;
+    const rim = part(glasses, new THREE.TorusGeometry(0.125, 0.012, 8, 28), frame, s * 0.175, 0, 0.02);
+    rim.scale.set(1.05, 0.82, 1);
+    rim.rotation.y = s * 0.12;
+    part(glasses, new THREE.BoxGeometry(0.018, 0.018, 0.42), frame, s * 0.4, 0.015, -0.22).rotation.y = -s * 0.22;
   }
-  part(glasses, new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), frame, 0, 0.01, -0.01);
+  part(glasses, new THREE.BoxGeometry(0.08, 0.016, 0.016), frame, 0, 0.01, 0.03);
+
+  // Short beard along the jaw, kept in front of the neck.
+  const beard = soft(0x2a1c16, 0.7);
+  ball(skull, 0.2, beard, 0, -0.34, 0.28, [1.35, 0.7, 0.7], seg);
+  for (const s of [-1, 1]) ball(skull, 0.12, beard, s * 0.28, -0.22, 0.28, [0.8, 1.1, 0.55], seg);
 
   // Ears.
   for (const s of [-1, 1]) ball(skull, 0.11, skin, s * 0.53, -0.02, 0, [0.5, 1, 0.8], seg);
@@ -255,12 +247,12 @@ export function buildAvatar(height: number, low: boolean) {
       const blink = still ? 1 : (t % 4) > 3.85 ? 0.1 : 1;
       e.scale.y = blink;
     }
-    rest.shoulder.rotation.z = -0.12 - (still ? 0 : Math.sin(t * 2) * 0.02);
-    rest.elbow.rotation.x = -0.15;
+    rest.shoulder.rotation.z = -0.18 - (still ? 0 : Math.sin(t * 2) * 0.02);
+    rest.elbow.rotation.x = -0.25;
 
-    // Wave every few seconds.
+    // Wave every few seconds. At rest the arm stays down.
     const cycle = t % 7;
-    const up = still ? 1 : THREE.MathUtils.smoothstep(cycle, 0.2, 0.9) * (1 - THREE.MathUtils.smoothstep(cycle, 3.4, 4.1));
+    const up = still ? 0 : THREE.MathUtils.smoothstep(cycle, 0.2, 0.9) * (1 - THREE.MathUtils.smoothstep(cycle, 3.4, 4.1));
     wave.shoulder.rotation.z = THREE.MathUtils.lerp(0.12, 2.3, up);
     wave.shoulder.rotation.x = THREE.MathUtils.lerp(0, -0.25, up);
     wave.elbow.rotation.x = THREE.MathUtils.lerp(-0.15, 0, up);
