@@ -14,7 +14,7 @@ export default function ContactPage() {
     { label: "Resume", value: "PDF", href: profile.resumeUrl, tint: "#ffc857", download: true },
   ];
   return (
-    <PageShell href="/contact" title="Contact" view="planet" kicker="Say hello" intro={profile.availability}>
+    <PageShell href="/contact" title="Contact" view="planet" kicker={profile.base} intro={profile.availability} compact>
       <Reveal>
         <div className="glass p-6 md:p-10">
           <p className="eyebrow mb-4 text-accent">Email</p>

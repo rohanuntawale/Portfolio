@@ -232,32 +232,41 @@ export function buildAvatar(height: number, low: boolean) {
   const rest = arms[0];
   let lookX = 0;
   let lookY = 0;
+  let hop = 0;
+
+  const react = () => {
+    hop = 1;
+  };
 
   const update = (t: number, dt: number, pointer: THREE.Vector2, still: boolean) => {
     const k = still ? 1 : 1 - Math.exp(-dt * 5);
     lookX += (pointer.x - lookX) * k;
     lookY += (pointer.y - lookY) * k;
-    body.rotation.y = lookX * 0.35;
+    if (hop > 0) hop = Math.max(0, hop - dt * 1.15);
+    const bounce = hop > 0 ? Math.sin((1 - hop) * Math.PI) : 0;
+    body.rotation.y = lookX * 0.35 + bounce * 0.18;
+    body.position.y = bounce * 0.42;
     head.rotation.y = lookX * 0.45 + (still ? 0 : Math.sin(t * 0.7) * 0.06);
-    head.rotation.x = lookY * 0.22;
-    torso.position.y = 1.35 + (still ? 0 : Math.sin(t * 2) * 0.012);
+    head.rotation.x = lookY * 0.22 - bounce * 0.22;
+    torso.position.y = 1.35 + (still ? 0 : Math.sin(t * 2) * 0.012) + bounce * 0.04;
     for (const { e, p } of eyes) {
       p.position.x = lookX * 0.02;
       p.position.y = -lookY * 0.015;
       const blink = still ? 1 : (t % 4) > 3.85 ? 0.1 : 1;
       e.scale.y = blink;
     }
-    rest.shoulder.rotation.z = -0.18 - (still ? 0 : Math.sin(t * 2) * 0.02);
-    rest.elbow.rotation.x = -0.25;
+    rest.shoulder.rotation.z = -0.18 - (still ? 0 : Math.sin(t * 2) * 0.02) - bounce * 1.7;
+    rest.elbow.rotation.x = -0.25 + bounce * 0.2;
 
-    // Wave every few seconds. At rest the arm stays down.
+    // Wave on click, and every few seconds otherwise. At rest the arm stays down.
     const cycle = t % 7;
-    const up = still ? 0 : THREE.MathUtils.smoothstep(cycle, 0.2, 0.9) * (1 - THREE.MathUtils.smoothstep(cycle, 3.4, 4.1));
-    wave.shoulder.rotation.z = THREE.MathUtils.lerp(0.12, 2.3, up);
-    wave.shoulder.rotation.x = THREE.MathUtils.lerp(0, -0.25, up);
+    const idle = still ? 0 : THREE.MathUtils.smoothstep(cycle, 0.2, 0.9) * (1 - THREE.MathUtils.smoothstep(cycle, 3.4, 4.1));
+    const up = Math.max(idle, bounce);
+    wave.shoulder.rotation.z = THREE.MathUtils.lerp(0.12, 2.45, up);
+    wave.shoulder.rotation.x = THREE.MathUtils.lerp(0, -0.3, up);
     wave.elbow.rotation.x = THREE.MathUtils.lerp(-0.15, 0, up);
-    wave.elbow.rotation.z = THREE.MathUtils.lerp(0, 0.7 + (still ? 0 : Math.sin(t * 9) * 0.35), up);
+    wave.elbow.rotation.z = THREE.MathUtils.lerp(0, 0.85 + (still ? 0 : Math.sin(t * 9) * 0.4), up);
   };
   update(0, 0, new THREE.Vector2(), true);
-  return { group, update };
+  return { group, update, react };
 }

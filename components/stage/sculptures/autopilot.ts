@@ -81,14 +81,14 @@ function asteroidGeo(seed: number, detail: number) {
   g.deleteAttribute("uv");
   g = mergeVertices(g);
   const rand = seeded(seed);
-  const bumps = Array.from({ length: 18 }, () => ({
+  const bumps = Array.from({ length: 22 }, () => ({
     d: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
-    a: (rand() - 0.5) * 0.6,
-    s: 2 + rand() * 5,
+    a: (rand() - 0.5) * 1.15,
+    s: 1.4 + rand() * 7,
   }));
-  const craters = Array.from({ length: 8 }, () => ({
+  const craters = Array.from({ length: 12 }, () => ({
     d: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
-    w: 0.15 + rand() * 0.25,
+    w: 0.12 + rand() * 0.28,
   }));
   const pos = g.attributes.position;
   const v = new THREE.Vector3();
@@ -102,14 +102,19 @@ function asteroidGeo(seed: number, detail: number) {
     for (const k of craters) {
       const dd = Math.acos(THREE.MathUtils.clamp(v.dot(k.d), -1, 1)) / k.w;
       if (dd < 1) {
-        r -= (1 - dd * dd) * 0.18;
-        shade -= 0.04 * (1 - dd);
-      } else if (dd < 1.3) r += 0.04 * (1 - (dd - 1) / 0.3);
+        r -= (1 - dd * dd) * 0.24;
+        shade -= 0.07 * (1 - dd);
+      } else if (dd < 1.35) r += 0.055 * (1 - (dd - 1) / 0.35);
     }
-    const grit = Math.sin(v.x * 13 + seed) * Math.sin(v.y * 11 + 1) * Math.sin(v.z * 12 + 2);
-    r += grit * 0.06;
-    pos.setXYZ(i, v.x * r * 1.25, v.y * r * 0.8, v.z * r);
-    c.setHSL(0.06 + (seed % 3) * 0.015, 0.25, 0.16 + (r - 1) * 0.15 + shade + grit * 0.03).toArray(col, i * 3);
+    const grit = Math.sin(v.x * 17 + seed) * Math.sin(v.y * 15 + 1.4) * Math.sin(v.z * 19 + 2.2);
+    const ridge = Math.sin(v.x * 6.5 + seed * 0.3) * Math.cos(v.z * 5.2 - seed);
+    r += grit * 0.09 + ridge * 0.1;
+    // Stretch each rock differently so the field is not a set of matching blobs.
+    const sx = 1.08 + ((seed * 3) % 7) * 0.07;
+    const sy = 0.68 + ((seed * 5) % 5) * 0.06;
+    const sz = 0.84 + ((seed * 2) % 6) * 0.06;
+    pos.setXYZ(i, v.x * r * sx, v.y * r * sy, v.z * r * sz);
+    c.setHSL(0.06 + (seed % 5) * 0.014, 0.2 + grit * 0.05, 0.15 + (r - 1) * 0.3 + shade + grit * 0.05).toArray(col, i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
@@ -125,12 +130,13 @@ export function autopilot(color: number, low: boolean): Sculpture {
   g.add(ship);
 
   const rand = seeded(42);
-  const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, flatShading: true });
-  rockMat.userData.env = 0.15;
-  const SPAN = 90;
+  const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.06, flatShading: false });
+  rockMat.userData.env = 0.22;
+  const SPAN = 110;
+  const NEAR = 34;
   const kinds = [0, 1, 2].map((k) => {
     const n = low ? 12 : 24;
-    const mesh = new THREE.InstancedMesh(asteroidGeo(k * 13 + 1, low ? 2 : 3), rockMat, n);
+    const mesh = new THREE.InstancedMesh(asteroidGeo(k * 13 + 1, low ? 2 : 4), rockMat, n);
     mesh.frustumCulled = false;
     g.add(mesh);
     const rocks = Array.from({ length: n }, () => {
@@ -140,17 +146,33 @@ export function autopilot(color: number, low: boolean): Sculpture {
         x: Math.cos(a) * r,
         y: Math.sin(a) * r * 0.7,
         z: rand() * SPAN,
-        s: 0.25 + Math.pow(rand(), 2.5) * 1.6,
+        s: 0.35 + Math.pow(rand(), 2.2) * 1.9,
         spin: new THREE.Vector3(rand(), rand(), rand()),
       };
     });
     return { mesh, rocks };
   });
 
+  // A few nearer rocks so a pass can fill the edge of the frame and leave it.
+  const closeMesh = new THREE.InstancedMesh(asteroidGeo(77, low ? 2 : 4), rockMat, low ? 4 : 7);
+  closeMesh.frustumCulled = false;
+  g.add(closeMesh);
+  const closeRocks = Array.from({ length: closeMesh.count }, () => {
+    const a = rand() * Math.PI * 2;
+    const r = 3.4 + rand() * 2.4;
+    return {
+      x: Math.cos(a) * r,
+      y: Math.sin(a) * r * 0.62,
+      z: rand() * SPAN,
+      s: 1.15 + rand() * 1.15,
+      spin: new THREE.Vector3(rand(), rand(), rand()),
+    };
+  });
+
   // Obstacles on the flight line that the ship steers around.
   const blockers = Array.from({ length: 4 }, (_, i) => {
     const mesh = part(g, asteroidGeo(100 + i, low ? 2 : 4), rockMat);
-    mesh.scale.setScalar(1.3);
+    mesh.scale.setScalar(1.55);
     return { mesh, x: (i % 2 ? 1 : -1) * 1.4, y: (rand() - 0.5) * 1.2, z: (i / 4) * SPAN };
   });
 
@@ -216,7 +238,8 @@ export function autopilot(color: number, low: boolean): Sculpture {
   const sc = new THREE.Vector3();
   const SPEED = 9;
   // Field coordinate to local z; the ship sits at z = 0 and rocks travel toward +z.
-  const wrap = (z: number, t: number) => ((((z + t * SPEED) % SPAN) + SPAN) % SPAN) - SPAN + 20;
+  // Rocks travel toward +z, past the ship and the camera, then recycle far ahead.
+  const wrap = (z: number, t: number) => ((((z + t * SPEED) % SPAN) + SPAN) % SPAN) - SPAN + NEAR;
   const pathAt = (z: number, t: number, out: THREE.Vector3) => {
     let x = Math.sin(t * 0.6 + z * 0.05) * 0.6;
     let y = Math.sin(t * 0.8 + z * 0.04) * 0.3;
@@ -244,17 +267,25 @@ export function autopilot(color: number, low: boolean): Sculpture {
     for (const { mesh, rocks } of kinds) {
       rocks.forEach((r, i) => {
         const z = wrap(r.z, t);
-        const fade = THREE.MathUtils.smoothstep(z, -SPAN + 20, -SPAN + 40) * (1 - THREE.MathUtils.smoothstep(z, -2, 5));
+        // Fade in only while a rock is still far ahead. After the ship passes it, it keeps its size and leaves the frame.
+        const fade = THREE.MathUtils.smoothstep(z, -SPAN + NEAR, -SPAN + NEAR + 16);
         q.setFromEuler(e.set(t * r.spin.x * 0.5, t * r.spin.y * 0.5, t * r.spin.z * 0.5));
         mesh.setMatrixAt(i, m.compose(p.set(r.x, r.y, z), q, sc.setScalar(r.s * fade)));
       });
       mesh.instanceMatrix.needsUpdate = true;
     }
+    closeRocks.forEach((r, i) => {
+      const z = wrap(r.z, t);
+      const fade = THREE.MathUtils.smoothstep(z, -SPAN + NEAR, -SPAN + NEAR + 16);
+      q.setFromEuler(e.set(t * r.spin.x * 0.45, t * r.spin.y * 0.45, t * r.spin.z * 0.45));
+      closeMesh.setMatrixAt(i, m.compose(p.set(r.x, r.y, z), q, sc.setScalar(r.s * fade)));
+    });
+    closeMesh.instanceMatrix.needsUpdate = true;
     for (const b of blockers) {
       const z = wrap(b.z, t);
       b.mesh.position.set(b.x, b.y, z);
       b.mesh.rotation.set(t * 0.4, t * 0.3, 0);
-      b.mesh.scale.setScalar(1.1 * THREE.MathUtils.smoothstep(z, -SPAN + 20, -SPAN + 40) * (1 - THREE.MathUtils.smoothstep(z, 0, 4)));
+      b.mesh.scale.setScalar(1.55 * THREE.MathUtils.smoothstep(z, -SPAN + NEAR, -SPAN + NEAR + 16));
     }
     stars.forEach(([x, y, z], i) => streak.setMatrixAt(i, m.makeTranslation(x, y, wrap(z, t * 2.2))));
     streak.instanceMatrix.needsUpdate = true;

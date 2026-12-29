@@ -253,6 +253,7 @@ export class World {
     window.addEventListener("resize", this.resize);
     window.addEventListener("scroll", this.onScroll, { passive: true });
     window.addEventListener("pointermove", this.onPointer, { passive: true });
+    window.addEventListener("pointerdown", this.onHeroClick);
     document.addEventListener("visibilitychange", this.onVisibility);
     this.start();
   }
@@ -320,6 +321,26 @@ export class World {
   private onPointer = (e: PointerEvent) => {
     if (e.pointerType !== "mouse" || this.dragged >= 0) return;
     this.pointer.set((e.clientX / this.w) * 2 - 1, (e.clientY / this.h) * 2 - 1);
+    const target = e.target as HTMLElement | null;
+    const overUi = !!target?.closest("a, button, input, textarea, select, [role='button']");
+    document.body.style.cursor = !overUi && this.hitsHero(e) ? "pointer" : "";
+  };
+
+  private hitsHero(e: PointerEvent) {
+    if (!this.hero.visible || this.hooks.views()) return false;
+    this.pointerNdc.set((e.clientX / this.w) * 2 - 1, -(e.clientY / this.h) * 2 + 1);
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    return this.raycaster.intersectObject(this.avatar.group, true).length > 0;
+  }
+
+  private raycaster = new THREE.Raycaster();
+  private pointerNdc = new THREE.Vector2();
+
+  private onHeroClick = (e: PointerEvent) => {
+    if (!this.hero.visible || this.hooks.views()) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a, button, input, textarea, select, [role='button']")) return;
+    if (this.hitsHero(e)) this.avatar.react();
   };
 
   private onVisibility = () => {
@@ -477,7 +498,7 @@ export class World {
     this.hero.visible = !views;
     this.hero.position.y = HERO[1] + Math.sin(t * 0.9) * 0.15;
     this.hero.rotation.y = -0.25 + this.sway.x * 0.15;
-    if (this.hero.visible) this.avatar.update(t, dt, this.pointer, this.still);
+    if (this.hero.visible) this.avatar.update(t, this.still ? Math.min(0.05, raw / 1000) : dt, this.pointer, this.still);
     this.heroRing.rotation.z = t * 0.2;
     this.heroOrbit.rotation.z = t * 0.25;
     this.islands.forEach((isl, i) => {
@@ -699,6 +720,8 @@ export class World {
     window.removeEventListener("resize", this.resize);
     window.removeEventListener("scroll", this.onScroll);
     window.removeEventListener("pointermove", this.onPointer);
+    window.removeEventListener("pointerdown", this.onHeroClick);
+    document.body.style.cursor = "";
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.env?.dispose();
     this.scene.traverse((o) => {

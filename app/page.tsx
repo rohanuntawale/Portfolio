@@ -45,7 +45,7 @@ function Islands() {
     return (
       <section key={p.id} id={`island-${p.id}`} data-stop aria-labelledby={`t-${p.id}`} className={flat ? "relative" : "relative h-[150vh]"}>
         <div className={flat ? "flex justify-center px-4 py-4" : `sticky top-0 flex h-dvh items-end justify-center px-4 pb-6 pt-24 wide:items-center wide:px-12 ${left ? "wide:justify-start" : "wide:justify-end"}`}>
-          <article className={`card w-full max-w-md p-6 wide:p-8 ${p.id === "vannikawachh" ? "max-h-[58dvh] overflow-y-auto wide:max-h-[calc(100dvh-7rem)] wide:p-6" : ""}`}>
+          <article className={`glass w-full max-w-md p-6 wide:p-8 ${p.id === "vannikawachh" ? "max-h-[58dvh] overflow-y-auto wide:max-h-[calc(100dvh-7rem)] wide:p-6" : ""}`}>
             <p className="eyebrow" style={{ color: TINTS[i] }}>
               {p.index} / {String(projects.length).padStart(2, "0")} · {p.category}
             </p>
@@ -58,7 +58,7 @@ function Islands() {
             )}
             <ul className={`mt-4 flex flex-wrap gap-1.5 ${p.id === "vannikawachh" ? "hidden" : ""}`} aria-label="Stack">
               {p.stack.slice(0, 5).map((s) => (
-                <li key={s} className="rounded-full border border-hairline px-2.5 py-0.5 font-data text-[11px] text-dim">{s}</li>
+                <li key={s} className="chip">{s}</li>
               ))}
             </ul>
             <div className={`${p.id === "vannikawachh" ? "mt-4" : "mt-6"} flex flex-wrap gap-2`}>
@@ -79,7 +79,7 @@ function Finale() {
     <section data-stop className="relative flex min-h-dvh flex-col items-center justify-end px-5 pb-16 pt-24 text-center md:pb-20">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(14,16,36,0.85),transparent_55%)]" />
       <div className="shadow-text relative">
-        <p className="eyebrow text-accent">Next stop</p>
+        <p className="eyebrow text-accent">Contact</p>
         <h2 className="heading mt-4 text-[clamp(2.6rem,6vw,5rem)]">Let&apos;s build something.</h2>
         <p className="mx-auto mt-5 max-w-lg text-lg">{profile.availability}</p>
       </div>

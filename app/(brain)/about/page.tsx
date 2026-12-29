@@ -7,12 +7,10 @@ import { Reveal, Tilt } from "@/components/nav/Motion";
 import SkillExplorer from "@/components/nav/SkillExplorer";
 import { profile } from "@/data/profile";
 import { projects, TINTS } from "@/data/projects";
-import { skillGroups } from "@/data/skills";
 import { trophies } from "@/data/achievements";
 
 export const metadata: Metadata = { title: "About" };
 
-const allSkills = skillGroups.flatMap((g) => g.skills);
 const CHAPTERS = ["Now", "At work", "What I build"];
 const FEATURED = ["qwen-gate", "speaktwin", "vannikawachh"].map((id) => projects.findIndex((p) => p.id === id));
 const tint = (c: string) => ({ "--tint": c }) as CSSProperties;
@@ -20,7 +18,7 @@ const tint = (c: string) => ({ "--tint": c }) as CSSProperties;
 export default function AboutPage() {
   return (
     <PageShell href="/about" title="About" view="sunset" kicker={profile.role} compact>
-      <div className="grid items-start gap-8 md:grid-cols-[1fr_20rem] lg:gap-14">
+      <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
         <div className="space-y-4">
           {profile.bio.map((b, i) => (
             <div key={b} className="glass rise p-6 md:p-7" style={{ ...tint(TINTS[i]), animationDelay: `${200 + i * 120}ms` }}>
@@ -49,9 +47,8 @@ export default function AboutPage() {
         <div className="rise order-first md:sticky md:top-24 md:order-none" style={{ animationDelay: "150ms" }}>
           <div className="float mx-auto max-w-xs">
             <Tilt className="glass overflow-hidden p-0" max={10}>
-              <div className="relative h-72 overflow-hidden bg-[linear-gradient(180deg,#2b2a6b,#ff8a5c)]">
-                <span aria-hidden="true" className="spin-slow absolute left-1/2 top-6 -ml-28 h-56 w-56 rounded-full border border-dashed border-paper/50" />
-                <Image src="/portrait/rohan.webp" alt={`Portrait of ${profile.shortName}`} width={720} height={858} sizes="320px" priority className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2" />
+              <div className="relative h-80 overflow-hidden bg-[linear-gradient(180deg,#2b2a6b,#ff8a5c)]">
+                <Image src="/portrait/rohan.webp" alt={`Portrait of ${profile.shortName}`} width={720} height={858} sizes="320px" className="absolute inset-x-0 bottom-0 mx-auto h-full w-auto object-contain object-bottom" />
               </div>
               <dl className="grid grid-cols-2 gap-px bg-paper/10 text-sm">
                 {[
@@ -71,21 +68,7 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div aria-hidden="true" className="relative -mx-5 mt-20 overflow-hidden py-4 [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
-        <div className="marquee flex w-max">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex shrink-0 gap-8 pr-8">
-              {allSkills.map((s, i) => (
-                <span key={s.name} className="heading whitespace-nowrap text-3xl md:text-5xl" style={{ color: i % 3 === 0 ? TINTS[i % TINTS.length] : "rgba(255,244,230,0.35)" }}>
-                  {s.name}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <section id="skills" data-view="stars" className="mt-16 scroll-mt-28">
+      <section id="skills" data-view="stars" className="mt-20 scroll-mt-28">
         <Reveal>
           <p className="eyebrow text-accent">Toolbox</p>
           <h2 className="heading shadow-text mb-8 mt-3 text-5xl md:text-6xl">Skills, by project</h2>
@@ -101,15 +84,10 @@ export default function AboutPage() {
           {trophies.map((t, i) => (
             <li key={t.title}>
               <Reveal delay={i * 120}>
-                <Tilt className="glass flex items-center gap-5 p-6" style={tint(i ? TINTS[4] : TINTS[2])}>
-                  <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 text-2xl" style={{ borderColor: i ? TINTS[4] : TINTS[2], color: i ? TINTS[4] : TINTS[2] }}>
-                    {i ? "II" : "I"}
-                  </span>
-                  <div>
-                    <p className="heading text-3xl" style={{ color: i ? TINTS[4] : TINTS[2] }}>{t.place}</p>
-                    <p className="mt-2">{t.title}</p>
-                    <p className="text-sm text-dim">{t.event}</p>
-                  </div>
+                <Tilt className="glass p-6" style={tint(i ? TINTS[4] : TINTS[2])}>
+                  <p className="heading text-3xl" style={{ color: i ? TINTS[4] : TINTS[2] }}>{t.place}</p>
+                  <p className="mt-2">{t.title}</p>
+                  <p className="text-sm text-dim">{t.event}</p>
                 </Tilt>
               </Reveal>
             </li>

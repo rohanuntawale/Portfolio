@@ -34,10 +34,10 @@ export default function ProjectsPage() {
       href="/projects"
       title="Projects"
       view="valley"
-      kicker="Five islands"
+      kicker="Selected work"
       intro="Five things I've built. Each one has a small demo you can try."
       aside={
-        <ol className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <ol className="grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-5">
           {projects.map((p, i) => (
             <li key={p.id} className={i === projects.length - 1 ? "col-span-2 md:col-span-1" : ""}>
               <Tilt className="glass h-full" style={tint(i)}>
