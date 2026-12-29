@@ -148,7 +148,7 @@ export default function Drone3D() {
             ))}
           </dl>
 
-          {expanded && <p className="text-xs text-dim">Mission replay. Validated in ArduCopter SITL.</p>}
+          {expanded && <p className="text-xs text-dim">This is a replay of the mission. The full sequence was checked in ArduCopter SITL, a software simulation of the copter firmware.</p>}
         </div>
     </>
   );

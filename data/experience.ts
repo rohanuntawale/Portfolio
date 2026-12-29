@@ -21,9 +21,9 @@ export const seasons: Season[] = [
     org: "GIGZS, remote",
     kind: "internship",
     details: [
-      "Built autonomous agent workflows that automate multi-step data-retrieval tasks previously done by hand with repeated queries.",
-      "Implemented RAG pipelines, from chunking and embeddings to a vector store and grounded generation, for domain-specific Q&A over verified internal documents.",
-      "Containerized FastAPI AI services with Docker and added structured logging and health checks.",
+      "I built agent workflows that run multi-step data lookups. Those lookups used to be done by hand, with the same queries repeated.",
+      "I built RAG pipelines for Q&A over verified internal documents. RAG, retrieval-augmented generation, means the model answers from retrieved passages. The pipeline chunks the documents, turns each chunk into an embedding, stores those vectors, then generates an answer grounded in what was retrieved.",
+      "I packed the FastAPI AI services into Docker containers and added structured logs and health checks.",
     ],
   },
   {

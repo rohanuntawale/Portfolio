@@ -34,8 +34,8 @@ export default function ProjectsPage() {
       href="/projects"
       title="Projects"
       view="valley"
-      kicker="Selected work"
-      intro="Five things I've built. Each one has a small demo you can try."
+      kicker="What I've built"
+      intro="Five projects, each with a short writeup and a small demo you can try on the page."
       aside={
         <ol className="grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-5">
           {projects.map((p, i) => (
@@ -71,7 +71,7 @@ export default function ProjectsPage() {
               </div>
               <ProjectDemo id={p.id} index={p.index} />
               <div>
-                <h3 className="eyebrow mb-3" style={{ color: TINTS[i] }}>What was built</h3>
+                <h3 className="eyebrow mb-3" style={{ color: TINTS[i] }}>How it works</h3>
                 <div className="space-y-3 leading-relaxed text-paper/85">
                   {p.description.map((d) => (
                     <p key={d}>{d}</p>
@@ -115,7 +115,7 @@ export default function ProjectsPage() {
           ))}
         </ul>
         <p className="mt-6 text-paper/80">
-          Everything else is on{" "}
+          The rest of my repos are on{" "}
           <a href={profile.github} target="_blank" rel="noopener noreferrer" className="link">
             GitHub
           </a>

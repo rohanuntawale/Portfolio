@@ -9,7 +9,7 @@ export interface GraphNode {
 
 export const skillAreas = [
   { id: "llm", label: "LLMs and RAG" },
-  { id: "realtime", label: "Real-time audio and vision" },
+  { id: "realtime", label: "Live audio and vision" },
   { id: "backend", label: "Backend services" },
   { id: "hardware", label: "Hardware integration" },
   { id: "algorithms", label: "Algorithms" },

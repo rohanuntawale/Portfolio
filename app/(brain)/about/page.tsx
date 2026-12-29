@@ -27,7 +27,7 @@ export default function AboutPage() {
             </div>
           ))}
           <div className="rise pt-4" style={{ animationDelay: "560ms" }}>
-            <p className="eyebrow shadow-text mb-3 text-paper/85">The clearest examples</p>
+            <p className="eyebrow shadow-text mb-3 text-paper/85">Projects that show this</p>
             <ul className="grid gap-3 sm:grid-cols-3">
               {FEATURED.map((i) => (
                 <li key={projects[i].id}>
@@ -70,8 +70,8 @@ export default function AboutPage() {
 
       <section id="skills" data-view="stars" className="mt-20 scroll-mt-28">
         <Reveal>
-          <p className="eyebrow text-accent">Toolbox</p>
-          <h2 className="heading shadow-text mb-8 mt-3 text-5xl md:text-6xl">Skills, by project</h2>
+          <p className="eyebrow text-accent">Skills</p>
+          <h2 className="heading shadow-text mb-8 mt-3 text-5xl md:text-6xl">What I used, by project</h2>
           <SkillExplorer />
         </Reveal>
       </section>

@@ -14,10 +14,10 @@ export interface DemoProps {
 }
 
 const DEMOS: Record<ProjectId, { title: string; Demo: (p: DemoProps) => React.ReactNode }> = {
-  vannikawachh: { title: "From a call for help to dispatch", Demo: VanniDemo },
-  "qwen-gate": { title: "Rate-limited request routing", Demo: GateDemo },
-  speaktwin: { title: "Voice and posture readings", Demo: SpeakDemo },
-  secondbrain: { title: "Retrieval with citations", Demo: BrainDemo },
+  vannikawachh: { title: "From a call for help to the drone leaving", Demo: VanniDemo },
+  "qwen-gate": { title: "How requests wait when accounts hit their limits", Demo: GateDemo },
+  speaktwin: { title: "Sample voice and posture readings", Demo: SpeakDemo },
+  secondbrain: { title: "Ask the sample notes and see the cited passages", Demo: BrainDemo },
   autopilot: { title: "A* against Dijkstra", Demo: PathDemo },
 };
 

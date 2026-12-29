@@ -32,7 +32,7 @@ function Hero() {
         </div>
       </div>
       <a href="#island-vannikawachh" className="eyebrow shadow-text absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-paper/80 hover:text-paper wide:block">
-        Scroll to explore ↓
+        Scroll to the projects ↓
       </a>
     </section>
   );
@@ -62,7 +62,7 @@ function Islands() {
               ))}
             </ul>
             <div className={`${p.id === "vannikawachh" ? "mt-4" : "mt-6"} flex flex-wrap gap-2`}>
-              <Link href={`/projects#${p.id}`} className="btn btn-primary btn-sm">Case study and demo →</Link>
+              <Link href={`/projects#${p.id}`} className="btn btn-primary btn-sm">Read the writeup and try the demo →</Link>
               {p.href && (
                 <a href={p.href} target="_blank" rel="noopener noreferrer" className="btn btn-sm">Code ↗</a>
               )}
@@ -80,7 +80,7 @@ function Finale() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(14,16,36,0.85),transparent_55%)]" />
       <div className="shadow-text relative">
         <p className="eyebrow text-accent">Contact</p>
-        <h2 className="heading mt-4 text-[clamp(2.6rem,6vw,5rem)]">Let&apos;s build something.</h2>
+        <h2 className="heading mt-4 text-[clamp(2.6rem,6vw,5rem)]">Get in touch.</h2>
         <p className="mx-auto mt-5 max-w-lg text-lg">{profile.availability}</p>
       </div>
       <div className="relative mt-8 flex flex-wrap justify-center gap-2">

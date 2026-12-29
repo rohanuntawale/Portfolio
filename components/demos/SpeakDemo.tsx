@@ -135,9 +135,9 @@ export default function SpeakDemo({ inView, reduced }: DemoProps) {
       </div>
       <p className="text-sm text-paper/85" aria-live="polite">
         {mic === "on"
-          ? "Listening. Audio is analysed in your browser and never leaves it."
+          ? "Listening. Pitch and level are measured in your browser. The audio stays on this machine."
           : mic === "error"
-            ? "Microphone access was blocked. Showing the sample instead."
+            ? "The browser blocked the microphone. The sample readings are still on screen."
             : s.cue}
       </p>
     </div>

@@ -96,7 +96,7 @@ function Menu() {
               setAnswer(null);
             }}
             onKeyDown={onKeyDown}
-            placeholder="Go to a page or ask a question"
+            placeholder="Jump to a page, or ask about a project"
             aria-label="Search or ask a question"
             className="min-w-0 flex-1 bg-transparent px-4 py-3.5 outline-none placeholder:text-dim"
           />

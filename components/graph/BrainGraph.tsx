@@ -83,8 +83,8 @@ export default function BrainGraph() {
       <div className={quality === "none" ? "mx-auto flex max-w-3xl flex-col px-5 py-12" : "sticky top-0 flex h-dvh flex-col justify-between px-5 pb-6 pt-24 md:px-10"}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="shadow-text">
-          <p className="eyebrow text-accent">Constellation</p>
-          <h2 id="skills-title" className="heading mt-2 text-4xl md:text-6xl">How it all connects</h2>
+          <p className="eyebrow text-accent">Map</p>
+          <h2 id="skills-title" className="heading mt-2 text-4xl md:text-6xl">Projects and the skills they use</h2>
         </div>
         {quality !== "none" && (
           <button type="button" className="btn btn-sm" onClick={() => world?.reset(freshNodes())} aria-label="Reset constellation">
@@ -170,7 +170,7 @@ export default function BrainGraph() {
         ) : quality === "none" ? (
           "Pick a project or skill to open it."
         ) : (
-          "Drag a star to rearrange the constellation, or click one to open it."
+          "Drag a star to move it, or click one to open that page."
         )}
       </p>
       </div>

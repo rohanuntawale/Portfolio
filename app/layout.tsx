@@ -12,7 +12,7 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 const spaceMono = Space_Mono({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-space-mono" });
 
 const description =
-  "Rohan Untawale builds the engineering around AI models: RAG pipelines, rate-limited LLM agents, real-time speech and vision, and a distress-response drone.";
+  "Rohan Untawale writes the software around AI models: RAG notes search, rate-limited LLM agents, live speech and vision, and a distress-response drone.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rohanuntawaleportfolio.vercel.app"),

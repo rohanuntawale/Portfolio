@@ -54,7 +54,7 @@ export default function GateDemo({ inView }: DemoProps) {
       <p className="text-sm text-dim" aria-live="polite">
         {full && s.queue.length
           ? `All budgets used. Requests wait ${GATE_WINDOW - (s.tick % GATE_WINDOW)} ticks for the window to reset.`
-          : "Each account takes 4 requests per window. Urgent requests jump the queue."}
+          : "Each account can take 4 requests in one window. Urgent requests jump the queue. Send a burst and watch the leftover work wait."}
       </p>
     </div>
   );

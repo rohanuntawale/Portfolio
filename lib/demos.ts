@@ -121,12 +121,12 @@ export interface Passage {
 }
 
 export const vault: Passage[] = [
-  { note: "RAG Basics", heading: "Why use RAG", text: "RAG grounds answers in your own data instead of the model's memory. This reduces hallucination and makes citations possible." },
-  { note: "RAG Basics", heading: "The pipeline", text: "Chunk documents into passages, embed each chunk into a vector, store the vectors, retrieve the top-k chunks most similar to the question, then generate an answer." },
-  { note: "RAG Basics", heading: "Embeddings", text: "SecondBrain embeds chunks with all-MiniLM-L6-v2 and combines vector search with BM25 keyword search." },
-  { note: "MCP Basics", heading: "What MCP is", text: "MCP stands for Model Context Protocol, an open standard that lets a language model call external tools and data sources." },
+  { note: "RAG Basics", heading: "Why use RAG", text: "RAG, retrieval-augmented generation, answers from your own notes. The model looks up passages first, so it can cite a source and is less likely to invent one." },
+  { note: "RAG Basics", heading: "The pipeline", text: "Split documents into passages, turn each passage into a vector, store the vectors, fetch the top matches for the question, then write an answer from those passages." },
+  { note: "RAG Basics", heading: "Embeddings", text: "SecondBrain embeds chunks with all-MiniLM-L6-v2, a small sentence model, and combines that vector search with BM25 keyword search." },
+  { note: "MCP Basics", heading: "What MCP is", text: "MCP stands for Model Context Protocol. It is an open standard that lets a language model call tools and read outside data." },
   { note: "MCP Basics", heading: "Tools", text: "An MCP server exposes tools, named functions the model can call. SecondBrain exposes search_notes, create_note, suggest_tags and add_link." },
-  { note: "Welcome", heading: "Two ways to use it", text: "You can use SecondBrain through a Streamlit web app or from Claude Desktop through the MCP server. Both share the same core logic." },
+  { note: "Welcome", heading: "Two ways to use it", text: "You can open SecondBrain in a Streamlit web app, or from Claude Desktop through the MCP server. Both use the same core engine." },
   { note: "Welcome", heading: "Models", text: "The language model can be Groq in the cloud or a local Ollama model. Retrieval still works with no model configured." },
 ];
 

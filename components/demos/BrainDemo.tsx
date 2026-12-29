@@ -5,6 +5,7 @@ import { retrieve, tokens, vault } from "@/lib/demos";
 
 const QUESTIONS = ["Why use RAG?", "What tools does MCP expose?", "Can I run it locally with Ollama?"];
 
+
 function Highlight({ text, query }: { text: string; query: string }) {
   const q = new Set(tokens(query));
   return (
@@ -53,7 +54,7 @@ export default function BrainDemo() {
           ))}
         </div>
         <div className="mt-4 space-y-3" aria-live="polite">
-          {hits.length === 0 && <p className="text-sm text-dim">I don&apos;t have that in the notes.</p>}
+          {hits.length === 0 && <p className="text-sm text-dim">None of the sample notes match that question.</p>}
           {hits.map(({ passage, score }) => (
             <div key={passage.heading} className="border-l-2 border-signal pl-3">
               <p className="text-sm leading-relaxed"><Highlight text={passage.text} query={query} /></p>
@@ -65,7 +66,7 @@ export default function BrainDemo() {
         </div>
       </div>
       <div>
-        <p className="mb-2 text-sm text-dim">Sample vault</p>
+        <p className="mb-2 text-sm text-dim">Sample notes. Highlighted rows are the passages the search picked.</p>
         <ul className="space-y-1">
           {vault.map((p) => {
             const on = hits.some((h) => h.passage === p);

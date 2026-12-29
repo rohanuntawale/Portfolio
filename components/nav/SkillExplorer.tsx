@@ -67,10 +67,10 @@ export default function SkillExplorer() {
         {index >= 0 ? (
           <>
             Skills used in {projects[index].title}.{" "}
-            <Link href={`/projects#${projects[index].id}`} className="link">Open the case study →</Link>
+            <Link href={`/projects#${projects[index].id}`} className="link">Open the writeup →</Link>
           </>
         ) : (
-          "Each dot is a project that uses the skill. Pick a project to light up its skills."
+          "Each dot marks a project that uses that skill. Pick a project to highlight its skills."
         )}
       </p>
     </div>

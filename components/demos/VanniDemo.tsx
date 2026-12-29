@@ -6,11 +6,11 @@ import { useInterval } from "@/lib/hooks";
 import type { DemoProps } from "./ProjectDemo";
 
 const STEPS = [
-  { name: "Distress sound", detail: "A scream, cry or call for help. The person needs no phone, app or wearable." },
-  { name: "Sensing node", detail: "An ESP32-S3 on a pole screens the audio with a 34 kB model for background, scream, cry and help." },
-  { name: "Encrypted alert", detail: "A 25-byte LoRa packet sealed with AES-128 and a replay counter goes out, with a 4-second clip over Wi-Fi." },
-  { name: "Hub check", detail: "A Raspberry Pi 5 confirms the clip with a deeper audio model and weighs motion, darkness and time of day." },
-  { name: "Drone dispatch", detail: "The F450 flies to the node's surveyed GPS location, records camera evidence and returns home." },
+  { name: "Distress sound", detail: "A scream, a cry, or a call for help. Her voice is enough to trigger this. A phone, an app, or a wearable is optional." },
+  { name: "Sensing node", detail: "An ESP32-S3 on a pole, a small microcontroller, screens the audio with a 34 kB model. It sorts the sound into background, scream, cry, or help." },
+  { name: "Encrypted alert", detail: "A 25-byte packet goes out over LoRa, a long-range radio. AES-128 seals it, and a replay counter blocks reused packets. A 4-second clip follows over Wi-Fi." },
+  { name: "Hub check", detail: "A Raspberry Pi 5 runs a deeper audio model on the clip. It also weighs motion, darkness, and time of day before it trusts the alert." },
+  { name: "Drone dispatch", detail: "The F450 flies to the node's surveyed GPS location, records camera evidence, and returns home." },
 ];
 
 export default function VanniDemo({ inView, reduced }: DemoProps) {
@@ -28,7 +28,7 @@ export default function VanniDemo({ inView, reduced }: DemoProps) {
       <div className="grid grid-cols-2 gap-2">
         <Image src="/projects/drone-hover.jpg" alt="The VanniKawachh prototype drone hovering outdoors" width={900} height={576} className="h-full w-full object-cover" />
         <Image src="/projects/drone-sky.jpg" alt="The prototype drone flying against a grey sky" width={900} height={630} className="h-full w-full object-cover" />
-        <p className="col-span-2 text-xs text-dim">Photos of the prototype in flight.</p>
+        <p className="col-span-2 text-xs text-dim">Photos of the prototype drone in flight. Click a step to read what happens there.</p>
       </div>
       <div>
         <ol className="space-y-1">

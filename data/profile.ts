@@ -10,11 +10,11 @@ export const profile = {
   resumeUrl: "/Rohan_Untawale_Resume.pdf",
   gradYear: 2027,
   languages: ["English", "Hindi", "Marathi"],
-  headline: "I build the engineering around AI models: grounded answers, rate-limited agents and real-time pipelines.",
+  headline: "I write the software around AI models: answers that cite real notes, agents that stay inside API limits, and live speech and camera pipelines.",
   availability: "Looking for AI Engineer roles, remote or in India.",
   bio: [
     "I'm a final-year Computer Science student at G H Raisoni College of Engineering in Nagpur, graduating in 2027.",
-    "At GIGZS I worked as an AI Engineering Intern, building agent workflows and RAG pipelines for domain-specific Q&A and shipping them as Dockerized FastAPI services.",
-    "Outside work I build systems around LLMs, speech and vision. What I care about is the engineering around the model: grounding answers in real documents, managing API quotas and sessions, and keeping real-time pipelines responsive.",
+    "At GIGZS I interned as an AI engineer. I built agent workflows and RAG pipelines, retrieval-augmented generation that answers from a document store, for domain-specific Q&A, and shipped them as Dockerized FastAPI services.",
+    "Outside the internship I build systems around large language models, speech, and vision. Most of that work is the code around the model: pulling answers from real documents, tracking API quotas and sessions, and keeping a live pipeline from stalling.",
   ],
 };

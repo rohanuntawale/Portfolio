@@ -14,7 +14,7 @@ const color = (s: Season) => COLORS[seasons.indexOf(s) % COLORS.length];
 
 export default function JourneyPage() {
   return (
-    <PageShell href="/journey" title="Journey" view="dusk" kicker="2020 to now" intro="Work and education, in order.">
+    <PageShell href="/journey" title="Journey" view="dusk" kicker="2020 to now" intro="Internship, college, and school, starting with the latest.">
       <Trail>
         <ol className="space-y-10 md:space-y-16">
           {seasons.map((s, i) => {

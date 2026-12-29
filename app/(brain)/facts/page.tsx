@@ -8,7 +8,7 @@ import { trophies } from "@/data/achievements";
 
 export const metadata: Metadata = {
   title: "Resume",
-  description: "Resume of Rohan Untawale, AI engineer: skills, experience, projects and education.",
+  description: "Resume of Rohan Untawale, AI engineer: skills, internship, projects, and education.",
 };
 
 export default function FactsPage() {
