@@ -3,16 +3,16 @@
 import { useMemo, useState } from "react";
 import { search } from "@/lib/demos";
 import { useInterval } from "@/lib/hooks";
+import { PATH_GOAL, PATH_H, PATH_START, PATH_W, randomObstacles } from "@/lib/path-obstacles";
 import type { DemoProps } from "./ProjectDemo";
 
-const W = 16;
-const H = 10;
-const START = 4 * W + 1;
-const GOAL = 5 * W + 14;
-const INITIAL = [2, 3, 4, 5, 6, 7].map((y) => y * W + 7).concat([0, 1, 2, 3].map((y) => y * W + 11));
+const W = PATH_W;
+const H = PATH_H;
+const START = PATH_START;
+const GOAL = PATH_GOAL;
 
 export default function PathDemo({ inView, reduced }: DemoProps) {
-  const [walls, setWalls] = useState(() => new Set(INITIAL));
+  const [walls, setWalls] = useState(() => new Set<number>());
   const [mode, setMode] = useState<"astar" | "dijkstra">("astar");
   const [traffic, setTraffic] = useState(false);
   const [tick, setTick] = useState(0);
@@ -57,6 +57,9 @@ export default function PathDemo({ inView, reduced }: DemoProps) {
         {reduced && traffic && (
           <button type="button" className="btn btn-sm" onClick={() => setTick((t) => t + 1)}>Step traffic</button>
         )}
+        <button type="button" className="btn btn-sm" onClick={() => setWalls((prev) => randomObstacles(Math.random, prev))}>
+          Add obstacles
+        </button>
         <button type="button" className="btn btn-sm" onClick={() => { setWalls(new Set()); setTraffic(false); }}>Clear</button>
       </div>
       <div className="grid gap-px bg-hairline" style={{ gridTemplateColumns: `repeat(${W}, 1fr)` }} role="group"
@@ -93,7 +96,7 @@ export default function PathDemo({ inView, reduced }: DemoProps) {
         <div><dt className="text-[11px] text-dim">Dijkstra explored</dt><dd>{dijkstra.visited.length}</dd></div>
         <div><dt className="text-[11px] text-dim">Route length</dt><dd>{astar.path.length ? astar.path.length - 1 : "Blocked"}</dd></div>
       </dl>
-      <p className="text-sm text-dim">Click cells to add obstacles. Shaded cells are the ones the search explored.</p>
+      <p className="text-sm text-dim">Click cells to add obstacles, or use Add obstacles for a new random layout. Shaded cells are the ones the search explored.</p>
     </div>
   );
 }
