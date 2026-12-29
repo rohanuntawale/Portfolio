@@ -57,7 +57,7 @@ export default function BrainNav() {
       {pathname !== "/" && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-[linear-gradient(180deg,rgba(14,16,36,0.75),transparent)]" />}
       <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 md:px-8">
         <Link href="/" aria-label={`${profile.shortName}, home`} className="block h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-signal bg-[linear-gradient(180deg,#2b2a6b,#ff8a5c)] transition-transform duration-300 hover:scale-110">
-          <Image src="/portrait/rohan-face.webp" alt="" width={160} height={160} priority className="h-full w-full object-cover" />
+          <Image src="/portrait/rohan.webp" alt="" width={720} height={858} priority className="h-full w-full object-cover object-[center_18%]" />
         </Link>
         <nav ref={nav} aria-label="Sections" className="relative order-last flex w-full justify-between rounded-full bg-ink/70 p-1 text-[13px] sm:order-none sm:mx-auto sm:w-auto sm:gap-1 sm:px-2 sm:text-sm">
           <span ref={pill} aria-hidden="true" className="nav-pill absolute left-0 top-0 rounded-full bg-paper opacity-0" />
